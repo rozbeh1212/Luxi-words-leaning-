@@ -1,0 +1,270 @@
+[
+  {
+    "id": "w_address",
+    "word": "address",
+    "frequencyRank": 412,
+    "overallCefr": "B2",
+    "phonetics": {
+      "us": "/ˈæd.res/ · /əˈdres/",
+      "uk": "/əˈdres/",
+      "syllables": "ad·dress"
+    },
+    "senses": [
+      {
+        "senseId": "w_address_s1",
+        "partOfSpeech": "noun",
+        "cefr": "A1",
+        "register": "neutral",
+        "englishDefinition": "The exact details of the place where someone lives or works, used for sending letters or finding a location.",
+        "persianLivingMeaning": "نشانی، آدرس پستی یا ایمیل",
+        "persianLiteralMeaning": "مقصد و سمت‌وسوی مشخص‌شده برای ارسال",
+        "grammarPattern": "change / update / send to + an address",
+        "collocations": [
+          "home address",
+          "email address",
+          "return address",
+          "change of address"
+        ],
+        "nuanceComparison": "در مقایسه با location (موقعیت جغرافیایی کلی)، کلمه‌ی address به نشانی دقیق و ثبت‌شده‌ی یک ساختمان، خیابان یا صندوق ایمیل اشاره دارد.",
+        "examples": [
+          {
+            "en": "Text me your new address before I leave the office.",
+            "fa": "قبل از اینکه از دفتر بیرون بزنم، آدرس جدیدت را برایم پیامک کن."
+          },
+          {
+            "en": "The package was returned because the address on the label was smudged.",
+            "fa": "بسته برگشت خورد چون نشانی روی برچسب پخش و ناخوانا شده بود."
+          }
+        ]
+      },
+      {
+        "senseId": "w_address_s2",
+        "partOfSpeech": "verb",
+        "cefr": "B2",
+        "register": "formal",
+        "englishDefinition": "To think about a problem or situation carefully and begin to deal with or solve it.",
+        "persianLivingMeaning": "رسیدگی کردن به، حل‌وفصل کردن، به موضوعی پرداختن",
+        "persianLiteralMeaning": "رو کردن مستقیم به سمت یک مسئله",
+        "grammarPattern": "address + a problem / an issue / a concern",
+        "collocations": [
+          "address an issue",
+          "address concerns",
+          "address the root cause",
+          "urgently address"
+        ],
+        "nuanceComparison": "برخلاف solve (که روی حل کامل مسئله تمرکز دارد)، فعل address یعنی «مسئله را روی میز بگذاری و جدی به آن بپردازی»، حتی اگر حل کاملش زمان ببرد. از deal with رسمی‌تر و حرفه‌ای‌تر است.",
+        "examples": [
+          {
+            "en": "We need to address the delay directly before clients lose trust.",
+            "fa": "قبل از اینکه مشتریان اعتمادشان را از دست بدهند، باید مستقیماً به این تأخیر رسیدگی کنیم."
+          },
+          {
+            "en": "The updated policy fails to address the team's main concern.",
+            "fa": "سیاست جدید به دغدغه‌ی اصلی تیم نمی‌پردازد."
+          }
+        ]
+      },
+      {
+        "senseId": "w_address_s3",
+        "partOfSpeech": "verb",
+        "cefr": "C1",
+        "register": "formal",
+        "englishDefinition": "To give a formal speech to an audience, or to speak to someone using a particular name or title.",
+        "persianLivingMeaning": "خطاب قرار دادن، برای جمعی سخنرانی کردن",
+        "persianLiteralMeaning": "سخن را مستقیماً به سوی کسی روانه کردن",
+        "grammarPattern": "address + sb / an audience | address sb as + title",
+        "collocations": [
+          "address the crowd",
+          "address the nation",
+          "address someone by name",
+          "keynote address"
+        ],
+        "nuanceComparison": "وقتی با talk to مقایسه می‌شود، address لحن رسمی، ساختارمند و اغلب یک‌طرفه دارد (مثل سخنرانی مدیرعامل یا خطاب کردن قاضی با لقب رسمی).",
+        "examples": [
+          {
+            "en": "The founder stepped onto the stage to address the entire company.",
+            "fa": "بنیان‌گذار روی صحنه رفت تا برای کل شرکت سخنرانی کند."
+          },
+          {
+            "en": "He still prefers to be addressed by his first name in meetings.",
+            "fa": "او هنوز هم ترجیح می‌دهد در جلسات با اسم کوچکش خطاب شود."
+          }
+        ]
+      }
+    ],
+    "persianTraps": {
+      "pronunciationTrap": "در لهجه‌ی آمریکایی، اسم address اغلب با تکیه روی بخش اول (/ˈæd.res/) تلفظ می‌شود، اما فعل آن همیشه تکیه روی بخش دوم دارد (/əˈdres/). برای فعل هرگز «اَدرِس» با تکیه‌ی اول نگویید.",
+      "meaningTrap": "بسیاری از فارسی‌زبان‌ها این کلمه را فقط به معنای «آدرس خانه» می‌شناسند و در متون کاری و خبری (مثل address the issue) دچار سردرگمی می‌شوند."
+    },
+    "etymology": {
+      "origin": "از فرانسوی کهن adresser و لاتین ad- (به سوی) + directus (مستقیم و صاف)؛ یعنی «چیز یا سخنی را مستقیم به سمت هدف هدایت کردن». همین ایده هم به معنای نشانی نامه و هم به معنای مستقیم رفتن سراغ یک مشکل تبدیل شده است.",
+      "persianCognate": "راست (از ریشه‌ی هندواروپایی *reg- به معنای مستقیم و صاف)",
+      "wordFamily": [
+        "addressee",
+        "unaddressed",
+        "readdress"
+      ]
+    }
+  },
+  {
+    "id": "w_sensible",
+    "word": "sensible",
+    "frequencyRank": 2190,
+    "overallCefr": "B1",
+    "phonetics": {
+      "us": "/ˈsen.sə.bəl/",
+      "uk": "/ˈsen.sə.bəl/",
+      "syllables": "sen·si·ble"
+    },
+    "senses": [
+      {
+        "senseId": "w_sensible_s1",
+        "partOfSpeech": "adjective",
+        "cefr": "B1",
+        "register": "neutral",
+        "englishDefinition": "Based on good judgment, practical thinking, and clear reason rather than impulse or emotion.",
+        "persianLivingMeaning": "عاقلانه، منطقی، بافکر و سنجیده",
+        "persianLiteralMeaning": "برخوردار از عقل سلیم و ادراک درست",
+        "grammarPattern": "be sensible (of sb) to do sth | a sensible decision / approach",
+        "collocations": [
+          "sensible decision",
+          "sensible approach",
+          "sensible compromise",
+          "perfectly sensible"
+        ],
+        "nuanceComparison": "با reasonable هم‌خانواده‌ی معنایی است، اما sensible بیشتر روی «هوشمندی عملی و بی‌دردسر بودن تصمیم» تأکید دارد؛ یعنی کاری که آدم عاقل در دنیای واقعی انجام می‌دهد.",
+        "examples": [
+          {
+            "en": "Backing up your files before the update was a sensible move.",
+            "fa": "پشتیبان‌گیری از فایل‌ها قبل از به‌روزرسانی حرکت عاقلانه‌ای بود."
+          },
+          {
+            "en": "It seems sensible to wait until we have all the numbers.",
+            "fa": "منطقی به نظر می‌رسد صبر کنیم تا همه‌ی آمار و ارقام به دستمان برسد."
+          }
+        ]
+      },
+      {
+        "senseId": "w_sensible_s2",
+        "partOfSpeech": "adjective",
+        "cefr": "B2",
+        "register": "neutral",
+        "englishDefinition": "Chosen for comfort, safety, and everyday practicality rather than fashion or showiness.",
+        "persianLivingMeaning": "کاربردی، راحت و مناسب شرایط",
+        "persianLiteralMeaning": "ساخته‌شده بر پایه‌ی کاربرد عملی",
+        "grammarPattern": "sensible + shoes / clothes / coat",
+        "collocations": [
+          "sensible shoes",
+          "sensible coat",
+          "sensible meal",
+          "sensible bedtime"
+        ],
+        "nuanceComparison": "در وصف لباس یا کفش (مثل sensible shoes)، لزوماً به معنای «شیک» نیست، بلکه یعنی «مناسبِ پیاده‌روی، هوا یا شرایط واقعی و بی‌اذیت».",
+        "examples": [
+          {
+            "en": "Wear sensible shoes tomorrow; we will be walking across cobblestones all afternoon.",
+            "fa": "فردا کفش راحت و مناسب بپوش؛ کل بعدازظهر روی سنگ‌فرش پیاده‌روی داریم."
+          },
+          {
+            "en": "She packed a sensible waterproof jacket instead of a trench coat.",
+            "fa": "او به‌جای بارانی مجلسی، یک کاپشن ضدآبِ کاربردی در چمدان گذاشت."
+          }
+        ]
+      }
+    ],
+    "persianTraps": {
+      "pronunciationTrap": "تکیه روی هجای اول (SEN) است و بخش میانی بسیار کوتاه و خنثی (/sə/) خوانده می‌شود: «سِن‌سِ‌بِل»، نه «سِن‌سی‌بِل».",
+      "meaningTrap": "تله‌ی کلاسیک هم‌شکل‌های فریبنده! کلمه‌ی sensible به معنای «حساس» نیست. معادل «حساس» کلمه‌ی sensitive است، در حالی که sensible یعنی «عاقلانه و منطقی»."
+    },
+    "etymology": {
+      "origin": "از لاتین sensibilis به معنای «قابل درک با حواس»؛ در انگلیسی قرن هجدهم معنای آن به «دارای عقل سلیم (common sense)» تغییر کرد، در حالی که زبان فرانسوی همچنان معنای «حساس» را برای همین کلمه حفظ کرد.",
+      "persianCognate": null,
+      "wordFamily": [
+        "sensibly",
+        "sensibility",
+        "insensible",
+        "nonsense"
+      ]
+    }
+  },
+  {
+    "id": "w_subtle",
+    "word": "subtle",
+    "frequencyRank": 1840,
+    "overallCefr": "B2",
+    "phonetics": {
+      "us": "/ˈsʌt̬.əl/",
+      "uk": "/ˈsʌt.əl/",
+      "syllables": "sub·tle"
+    },
+    "senses": [
+      {
+        "senseId": "w_subtle_s1",
+        "partOfSpeech": "adjective",
+        "cefr": "B2",
+        "register": "neutral",
+        "englishDefinition": "Not immediately obvious or loud; delicate and small in a way that requires careful attention to notice.",
+        "persianLivingMeaning": "ظریف، نامحسوس، ریز و دقیق",
+        "persianLiteralMeaning": "بسیار نازک و ریزبافت",
+        "grammarPattern": "a subtle + difference / shift / change / flavor",
+        "collocations": [
+          "subtle difference",
+          "subtle shift",
+          "subtle flavor",
+          "subtle lighting"
+        ],
+        "nuanceComparison": "برخلاف small یا slight که فقط به مقدار کم اشاره دارند، subtle حس ظرافت، عمق و پیچیدگی دارد؛ تفاوتی که با یک نگاه سرسری دیده نمی‌شود اما کل حس ماجرا را عوض می‌کند.",
+        "examples": [
+          {
+            "en": "There is a subtle difference between sounding confident and sounding arrogant.",
+            "fa": "تفاوت ظریفی بین بااعتمادبه‌نفس به نظر رسیدن و مغرور به نظر رسیدن وجود دارد."
+          },
+          {
+            "en": "The soup has a subtle hint of saffron and dried lime.",
+            "fa": "سوپ ته‌طعم ظریف و نامحسوسی از زعفران و لیموعمانی دارد."
+          }
+        ]
+      },
+      {
+        "senseId": "w_subtle_s2",
+        "partOfSpeech": "adjective",
+        "cefr": "C1",
+        "register": "formal",
+        "englishDefinition": "Clever, indirect, and understated in achieving a goal or communicating a hidden message.",
+        "persianLivingMeaning": "زیرکانه، غیرمستقیم، کنایه‌آمیز و پنهان",
+        "persianLiteralMeaning": "نفوذکننده با دقت و بدون جلب توجه",
+        "grammarPattern": "be subtle about sth | a subtle hint / reminder / warning",
+        "collocations": [
+          "subtle hint",
+          "subtle reminder",
+          "subtle irony",
+          "not very subtle"
+        ],
+        "nuanceComparison": "وقتی درباره‌ی رفتار یا اشاره به کار می‌رود، متضاد blunt (رک و مستقیم) و obvious (تابلو) است. عبارت «not very subtle» در مکالمه یعنی «اصلاً تابلو نبودی!» (به‌شوخی یعنی خیلی تابلو بودی).",
+        "examples": [
+          {
+            "en": "She dropped a subtle hint that she wanted to lead the next sprint.",
+            "fa": "او با یک اشاره‌ی غیرمستقیم و ظریف رساند که می‌خواهد هدایت اسپرینت بعدی را بر عهده بگیرد."
+          },
+          {
+            "en": "Checking his watch three times was not a very subtle way to end the meeting.",
+            "fa": "سه بار نگاه کردن به ساعتش اصلاً روش ظریفی برای تمام کردن جلسه نبود."
+          }
+        ]
+      }
+    ],
+    "persianTraps": {
+      "pronunciationTrap": "حرف b در کلمه‌ی subtle کاملاً بی‌صدا (silent) است! تلفظ درست آن «ساتِل» (/ˈsʌt̬.əl/) است و هرگز نباید «ساب‌تِل» تلفظ شود.",
+      "meaningTrap": "این کلمه به معنای «ساده» یا «ناچیز» نیست؛ همیشه بار معنایی ظرافت، نامحسوس بودن یا غیرمستقیم بودن دارد."
+    },
+    "etymology": {
+      "origin": "از لاتین subtilis به معنای «ریزبافت»؛ ترکیبی از sub- (زیر) و tela (تارِ دستگاه بافندگی)، در اشاره به نخی که آن‌قدر نازک و ظریف است که به‌آرامی از زیر تارهای پارچه عبور می‌کند.",
+      "persianCognate": null,
+      "wordFamily": [
+        "subtly",
+        "subtlety",
+        "subtleness"
+      ]
+    }
+  }
+]

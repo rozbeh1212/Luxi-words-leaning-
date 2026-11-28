@@ -1,0 +1,70 @@
+[
+  {
+    "id": "s_noir_01",
+    "title": "The Rain-Soaked Envelope",
+    "genre": "Noir & Crime",
+    "cefr": "B2",
+    "targetWordIds": ["w_address", "w_sensible", "w_subtle"],
+    "lines": [
+      {
+        "speaker": "Detective Mara",
+        "en": "Look at the return address on this envelope—the ink ran, but the street number is still intact.",
+        "fa": "به نشانی فرستنده روی این پاکت نگاه کن—جوهرش پخش شده، ولی پلاک خیابان هنوز سالم مانده."
+      },
+      {
+        "speaker": "Eli",
+        "en": "That's a dockyard warehouse. A sensible detective would wait for backup before driving down there.",
+        "fa": "آن‌جا انبار اسکله است. یک کارآگاه عاقل قبل از رانندگی به آن سمت، منتظر نیروی کمکی می‌ماند."
+      },
+      {
+        "speaker": "Detective Mara",
+        "en": "Notice the subtle smell of cedar oil on the paper? Someone wanted us to find this trail.",
+        "fa": "متوجه بوی نامحسوس روغن سدر روی کاغذ شدی؟ یکی می‌خواست ما این ردپا را پیدا کنیم."
+      },
+      {
+        "speaker": "Eli",
+        "en": "Then we need to address the leak inside our own precinct before midnight.",
+        "fa": "پس باید قبل از نیمه‌شب به نشت اطلاعاتی داخل کلانتری خودمان رسیدگی کنیم."
+      },
+      {
+        "speaker": "Detective Mara",
+        "en": "Grab your coat—and wear sensible shoes. This won't be a short night.",
+        "fa": "کتت را بردار—و کفش راحت و مناسب بپوش. امشب شب کوتاهی نخواهد بود."
+      }
+    ]
+  },
+  {
+    "id": "s_workplace_01",
+    "title": "The Quiet Reorg",
+    "genre": "Workplace Banter",
+    "cefr": "C1",
+    "targetWordIds": ["w_address", "w_sensible", "w_subtle"],
+    "lines": [
+      {
+        "speaker": "Nadia",
+        "en": "Did you catch the CEO's subtle hint right before she closed the town hall?",
+        "fa": "اشاره‌ی ظریف و غیرمستقیم مدیرعامل را درست قبل از بستن جلسه‌ی عمومی گرفتی؟"
+      },
+      {
+        "speaker": "Sam",
+        "en": "You mean when she promised to address the entire engineering team next Monday?",
+        "fa": "منظورت همان‌جاست که قول داد دوشنبه‌ی آینده برای کل تیم مهندسی سخنرانی کند؟"
+      },
+      {
+        "speaker": "Nadia",
+        "en": "Exactly. There was a subtle shift in her tone when someone asked about Q4 budgets.",
+        "fa": "دقیقاً. وقتی یکی درباره‌ی بودجه‌ی سه‌ماهه‌ی چهارم پرسید، یک تغییر نامحسوس در لحنش بود."
+      },
+      {
+        "speaker": "Sam",
+        "en": "The most sensible approach right now is finishing our launch checklist instead of fueling office rumors.",
+        "fa": "عاقلانه‌ترین رویکرد الان این است که به‌جای دامن زدن به شایعه‌های شرکت، چک‌لیست انتشارمان را تمام کنیم."
+      },
+      {
+        "speaker": "Nadia",
+        "en": "Fair point—let's address the last two blockers before lunch and stay ahead of the curve.",
+        "fa": "حرف منطقی‌ای زدی—بیا قبل از ناهار به دو مانع آخر رسیدگی کنیم و از ماجرا جلو بیفتیم."
+      }
+    ]
+  }
+]

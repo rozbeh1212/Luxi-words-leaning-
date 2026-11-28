@@ -1,0 +1,6 @@
+{
+  "name": "LexiCore",
+  "description": "Offline-first, frequency-based English vocabulary trainer with contextual stories and spaced repetition for Persian-speaking learners.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
