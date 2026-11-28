@@ -23,10 +23,12 @@ import {
   tokenizeStoryLine,
 } from './progressEngine';
 import {
+  deepMergeById,
   generateStoriesTemplate,
   generateWordsTemplate,
   ingestSmartContent,
   mergeById,
+  repairTruncatedJson,
   validateBackupSnapshot,
   validateStoriesPack,
   validateWordsPack,
@@ -401,5 +403,24 @@ test('truncated JSON auto-repair handles mid-stream AI Studio envelopes, inner-t
   assert.equal(garbageRes.ok, false);
   assert.ok(garbageRes.error && garbageRes.error.length > 0);
 });
+
+test('repairTruncatedJson and deepMergeById prune broken trailing objects and deeply merge nested fields by unique id', () => {
+  const brokenArray = '[{"id":"a","meta":{"x":1,"y":2}},{"id":"b","meta":{"x":9}},{"id":"c","meta":{"x":';
+  const repaired = repairTruncatedJson(brokenArray);
+  assert.equal(repaired.ok, true);
+  assert.equal(repaired.repaired, true);
+  assert.equal(repaired.prunedTrailingFragment, true);
+  assert.equal(Array.isArray(repaired.data), true);
+  assert.equal((repaired.data as unknown[]).length, 2);
+
+  const merged = deepMergeById(
+    [{ id: 'w_1', nested: { a: 'keep', b: 'old' } }],
+    [{ id: 'w_1', nested: { a: '', b: 'new' } }, { id: 'w_2', nested: { a: 'fresh', b: 'ok' } }]
+  );
+  assert.equal(merged.length, 2);
+  assert.deepEqual(merged[0], { id: 'w_1', nested: { a: 'keep', b: 'new' } });
+  assert.deepEqual(merged[1], { id: 'w_2', nested: { a: 'fresh', b: 'ok' } });
+});
+
 
 

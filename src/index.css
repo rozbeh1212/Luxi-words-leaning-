@@ -2,7 +2,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-en: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-en: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-fa: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -11,6 +12,7 @@
   html {
     font-family: var(--font-en);
     -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
   }
 
   [dir="rtl"] {
@@ -20,6 +22,15 @@
   [dir="ltr"] {
     font-family: var(--font-en);
   }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 50, "WONK" 0;
 }
 
 .font-fa {
@@ -38,10 +49,19 @@
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-/* Subtle custom scrollbars for desktop shell */
+/* Editorial hairline card elevation */
+.lexi-surface {
+  box-shadow: 0 1px 2px rgba(20, 23, 26, 0.04), 0 6px 20px -10px rgba(20, 23, 26, 0.06);
+}
+
+.dark .lexi-surface {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 26px -12px rgba(0, 0, 0, 0.45);
+}
+
+/* Subtle custom scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -49,10 +69,20 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(120, 113, 108, 0.28);
   border-radius: 9999px;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.5);
+  background: rgba(148, 163, 184, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

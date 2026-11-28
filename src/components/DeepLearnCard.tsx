@@ -40,25 +40,25 @@ const REGISTER_CONFIG: Record<
     labelFa: 'محاوره‌ای',
     labelEn: 'Casual',
     level: 2,
-    toneClass: 'text-amber-700 dark:text-amber-300',
+    toneClass: 'text-[#B45309] dark:text-amber-300',
   },
   neutral: {
     labelFa: 'خنثی و همه‌کاره',
     labelEn: 'Neutral',
     level: 3,
-    toneClass: 'text-slate-700 dark:text-slate-300',
+    toneClass: 'text-[#3C434A] dark:text-[#CBD3DB]',
   },
   formal: {
     labelFa: 'رسمی و حرفه‌ای',
     labelEn: 'Formal',
     level: 4,
-    toneClass: 'text-indigo-700 dark:text-indigo-300',
+    toneClass: 'text-[#0F5C4D] dark:text-emerald-300',
   },
   literary: {
     labelFa: 'ادبی و کتابی',
     labelEn: 'Literary',
     level: 5,
-    toneClass: 'text-violet-700 dark:text-violet-300',
+    toneClass: 'text-teal-800 dark:text-teal-300',
   },
 };
 
@@ -77,7 +77,7 @@ function renderBidiText(text: string) {
       <bdi
         key={idx}
         dir="ltr"
-        className="inline-block font-mono text-[13px] text-slate-900 dark:text-slate-100 mx-0.5"
+        className="inline-block font-mono text-[13px] text-[#14171A] dark:text-[#ECEFF1] mx-0.5"
       >
         {part}
       </bdi>
@@ -111,14 +111,12 @@ export function DeepLearnCard({
   const [noteDraft, setNoteDraft] = useState(record?.personalNote ?? '');
   const [noteSavedTick, setNoteSavedTick] = useState(false);
 
-  // Sync draft if switching to a different word while open
   useEffect(() => {
     setActiveSenseIndex(0);
     setNoteDraft(record?.personalNote ?? '');
     setNoteSavedTick(false);
   }, [word.id, record?.personalNote]);
 
-  // Escape key closes sheet
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -148,9 +146,7 @@ export function DeepLearnCard({
   };
 
   const handlePrimaryCta = () => {
-    if (status === 'unseen' || status === 'to_learn') {
-      handleStartLearning(word.id);
-    } else if (status === 'mastered') {
+    if (status === 'unseen' || status === 'to_learn' || status === 'mastered') {
       handleStartLearning(word.id);
     }
     if (onStartPracticeWord) {
@@ -165,27 +161,32 @@ export function DeepLearnCard({
       role="dialog"
       aria-modal="true"
       aria-label={`جزئیات لغت ${word.word}`}
-      className="fixed inset-0 z-50 flex justify-center sm:items-center sm:py-4 sm:px-3 bg-slate-950/55 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex justify-center sm:items-center sm:p-5 bg-[#0C0F11]/60 backdrop-blur-xs"
     >
-      <div className="relative flex flex-col w-full max-w-[430px] h-full sm:max-h-[900px] sm:rounded-[28px] sm:border sm:border-slate-200/90 dark:sm:border-slate-800 bg-[#F7F8FA] dark:bg-[#0B0F17] shadow-2xl overflow-hidden">
+      <div className="relative flex flex-col w-full max-w-[560px] h-full sm:h-auto sm:max-h-[90dvh] sm:rounded-[28px] sm:border sm:border-[#E5E0D5] dark:sm:border-[#232B32] bg-[#F7F5F0] dark:bg-[#0E1215] shadow-2xl overflow-hidden">
         {/* Top Sheet Bar */}
-        <header className="shrink-0 flex items-center justify-between gap-2 px-4 h-14 bg-white dark:bg-[#111827] border-b border-slate-200/80 dark:border-slate-800">
+        <header className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 h-14 bg-[#FBF9F5] dark:bg-[#14191D] border-b border-[#E5E0D5] dark:border-[#232B32]">
           <button
             type="button"
             onClick={onClose}
             aria-label="بستن کارت لغت"
-            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl text-[#5A626A] dark:text-[#A3ADB7] hover:bg-[#ECE8DF] dark:hover:bg-[#1E252B] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
 
           <div
             dir="ltr"
-            className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 font-mono tabular-nums"
+            className="flex items-center gap-2 text-xs font-medium text-[#6B727A] dark:text-[#949EA8] font-mono tabular-nums"
           >
             <span>#{word.frequencyRank.toLocaleString('en-US')}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+            <span aria-hidden="true" className="opacity-50">
+              ·
+            </span>
+            <span className="font-semibold text-[#0F5C4D] dark:text-emerald-400">
               {word.overallCefr}
             </span>
           </div>
@@ -198,7 +199,7 @@ export function DeepLearnCard({
               id="card-status-select"
               value={status}
               onChange={(e) => handleSetWordStatus(word.id, e.target.value as WordStatus)}
-              className="min-h-[38px] px-3 py-1 text-xs font-medium font-fa rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 focus-visible:outline-2 focus-visible:outline-indigo-600 cursor-pointer"
+              className="min-h-[38px] px-3 py-1 text-xs font-semibold font-fa rounded-xl bg-[#EFECE4] dark:bg-[#1C2329] text-[#14171A] dark:text-[#ECEFF1] border border-[#E2DDD2] dark:border-[#2B353E] focus-visible:outline-2 focus-visible:outline-[#0F5C4D] cursor-pointer"
             >
               {(Object.keys(STATUS_LABELS) as WordStatus[]).map((st) => (
                 <option key={st} value={st}>
@@ -209,37 +210,39 @@ export function DeepLearnCard({
           </div>
         </header>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-4 pt-5 pb-28 space-y-5">
-          {/* Word Hero & Dual US/UK Audio */}
-          <section className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4">
-            <div dir="ltr" className="flex items-baseline justify-between gap-3">
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-en">
+        {/* Scrollable Editorial Sheet Body */}
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 pt-6 pb-28 space-y-6">
+          {/* Editorial Headword Hero */}
+          <section className="space-y-4">
+            <div dir="ltr" className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-4xl sm:text-[42px] leading-none font-semibold tracking-tight text-[#14171A] dark:text-white">
                 {word.word}
               </h2>
-              <span className="text-sm font-medium text-slate-500 dark:text-slate-400 font-en">
+              <span className="text-sm font-medium text-[#6B727A] dark:text-[#949EA8] font-en">
                 {word.phonetics.syllables}
               </span>
             </div>
 
-            {/* Dual Pronunciation Controls */}
-            <div dir="ltr" className="mt-4 grid grid-cols-2 gap-2.5">
+            {/* Dual US / UK Audio Pads */}
+            <div dir="ltr" className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => triggerSpeak(word.word, 'en-US', 'us')}
                 aria-label={`پخش تلفظ آمریکایی ${word.word}`}
-                className={`min-h-[48px] px-3 py-2 rounded-xl border text-left transition-colors flex items-center gap-2.5 ${
+                className={`min-h-[52px] px-3.5 py-2.5 rounded-2xl border text-left transition-all flex items-center gap-3 active:scale-[0.98] ${
                   speakingKey === 'us'
-                    ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 dark:border-indigo-500 text-indigo-800 dark:text-indigo-200'
-                    : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'bg-[#0F5C4D]/10 dark:bg-emerald-500/15 border-[#0F5C4D] dark:border-emerald-500 text-[#0B483C] dark:text-emerald-200'
+                    : 'bg-white dark:bg-[#14191D] border-[#E5E0D5] dark:border-[#232B32] text-[#2A3036] dark:text-[#D9E0E6] hover:border-[#0F5C4D]/40 dark:hover:border-emerald-500/40'
                 }`}
               >
-                <Volume2 className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                <span className="w-8 h-8 rounded-full bg-[#F3F0E8] dark:bg-[#1C2329] text-[#0F5C4D] dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <Volume2 className="w-4 h-4" />
+                </span>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none">
+                  <div className="text-[11px] font-semibold text-[#6B727A] dark:text-[#8E98A2] leading-none">
                     US
                   </div>
-                  <div className="mt-1 text-xs font-mono truncate text-slate-800 dark:text-slate-200">
+                  <div className="mt-1 text-xs font-mono truncate text-[#14171A] dark:text-[#ECEFF1]">
                     {word.phonetics.us}
                   </div>
                 </div>
@@ -249,18 +252,20 @@ export function DeepLearnCard({
                 type="button"
                 onClick={() => triggerSpeak(word.word, 'en-GB', 'uk')}
                 aria-label={`پخش تلفظ بریتانیایی ${word.word}`}
-                className={`min-h-[48px] px-3 py-2 rounded-xl border text-left transition-colors flex items-center gap-2.5 ${
+                className={`min-h-[52px] px-3.5 py-2.5 rounded-2xl border text-left transition-all flex items-center gap-3 active:scale-[0.98] ${
                   speakingKey === 'uk'
-                    ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 dark:border-indigo-500 text-indigo-800 dark:text-indigo-200'
-                    : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'bg-[#0F5C4D]/10 dark:bg-emerald-500/15 border-[#0F5C4D] dark:border-emerald-500 text-[#0B483C] dark:text-emerald-200'
+                    : 'bg-white dark:bg-[#14191D] border-[#E5E0D5] dark:border-[#232B32] text-[#2A3036] dark:text-[#D9E0E6] hover:border-[#0F5C4D]/40 dark:hover:border-emerald-500/40'
                 }`}
               >
-                <Volume2 className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                <span className="w-8 h-8 rounded-full bg-[#F3F0E8] dark:bg-[#1C2329] text-[#0F5C4D] dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <Volume2 className="w-4 h-4" />
+                </span>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none">
+                  <div className="text-[11px] font-semibold text-[#6B727A] dark:text-[#8E98A2] leading-none">
                     UK
                   </div>
-                  <div className="mt-1 text-xs font-mono truncate text-slate-800 dark:text-slate-200">
+                  <div className="mt-1 text-xs font-mono truncate text-[#14171A] dark:text-[#ECEFF1]">
                     {word.phonetics.uk}
                   </div>
                 </div>
@@ -268,12 +273,12 @@ export function DeepLearnCard({
             </div>
           </section>
 
-          {/* Sense Switcher Tabs */}
-          <section aria-label="معانی مختلف لغت" className="space-y-3">
+          {/* Sense Switcher & Active Definition Sheet */}
+          <section aria-label="معانی مختلف لغت" className="space-y-3.5">
             <div
               role="tablist"
               dir="ltr"
-              className="flex items-center gap-1.5 p-1 bg-slate-200/60 dark:bg-slate-800/80 rounded-xl overflow-x-auto"
+              className="flex items-center gap-1.5 p-1 bg-[#ECE8DF] dark:bg-[#171D22] rounded-2xl overflow-x-auto"
             >
               {word.senses.map((sense, idx) => {
                 const isSelected = idx === activeSenseIndex;
@@ -284,10 +289,10 @@ export function DeepLearnCard({
                     type="button"
                     aria-selected={isSelected}
                     onClick={() => setActiveSenseIndex(idx)}
-                    className={`flex-1 min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                    className={`flex-1 min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                       isSelected
-                        ? 'bg-white dark:bg-[#131A26] text-indigo-700 dark:text-indigo-300 shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                        ? 'bg-white dark:bg-[#232C34] text-[#0F5C4D] dark:text-emerald-300 shadow-xs'
+                        : 'text-[#636B73] dark:text-[#949EA8] hover:text-[#14171A] dark:hover:text-white'
                     }`}
                   >
                     <span className="capitalize">{sense.partOfSpeech}</span>
@@ -298,28 +303,29 @@ export function DeepLearnCard({
               })}
             </div>
 
-            {/* Active Sense Card */}
-            <div className="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-4">
-              {/* Vibe Meter (Register) + Persian Toggle */}
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            {/* Active Sense Surface (Whitespace & Hairlines instead of nested cards) */}
+            <div className="bg-white dark:bg-[#14191D] rounded-2xl border border-[#E5E0D5] dark:border-[#232B32] lexi-surface p-5 space-y-5">
+              {/* Register Spectrum + Persian Toggle */}
+              <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EFECE4] dark:border-[#1E252B]">
                 <div className="flex items-center gap-2.5" dir="rtl">
-                  <div className="flex items-center gap-0.5" aria-hidden="true">
+                  <div className="flex items-end gap-0.5 h-3.5" aria-hidden="true">
                     {[1, 2, 3, 4, 5].map((step) => (
                       <span
                         key={step}
                         className={`w-1.5 rounded-full transition-colors ${
                           step <= registerInfo.level
-                            ? 'h-3.5 bg-indigo-600 dark:bg-indigo-400'
-                            : 'h-2 bg-slate-200 dark:bg-slate-700'
+                            ? 'bg-[#0F5C4D] dark:bg-emerald-400'
+                            : 'bg-[#E2DDD2] dark:bg-[#2A333B]'
                         }`}
+                        style={{ height: `${5 + step * 2}px` }}
                       />
                     ))}
                   </div>
                   <span className={`text-xs font-semibold font-fa ${registerInfo.toneClass}`}>
-                    لحن: {registerInfo.labelFa}
+                    {registerInfo.labelFa}
                   </span>
-                  <span className="text-[11px] text-slate-400 dark:text-slate-500 font-en" dir="ltr">
-                    ({registerInfo.labelEn})
+                  <span className="text-[11px] text-[#7D858D] font-en" dir="ltr">
+                    {registerInfo.labelEn}
                   </span>
                 </div>
 
@@ -327,7 +333,7 @@ export function DeepLearnCard({
                   type="button"
                   onClick={() => setShowPersian((v) => !v)}
                   aria-label={showPersian ? 'مخفی کردن ترجمه فارسی' : 'نمایش ترجمه فارسی'}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-medium font-fa text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors"
+                  className="min-h-[36px] px-2.5 py-1 rounded-xl text-xs font-medium font-fa text-[#555D65] dark:text-[#A3ADB7] hover:bg-[#F3F0E8] dark:hover:bg-[#1C2329] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                   dir="rtl"
                 >
                   {showPersian ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -337,33 +343,33 @@ export function DeepLearnCard({
 
               {/* English Definition */}
               <div dir="ltr" className="space-y-1">
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="text-xs font-medium text-[#7D858D] dark:text-[#8E98A2]">
                   Definition
                 </div>
-                <p className="text-[15px] leading-relaxed text-slate-900 dark:text-slate-100 font-en">
+                <p className="text-[15.5px] leading-relaxed text-[#14171A] dark:text-[#ECEFF1] font-en">
                   {activeSense.englishDefinition}
                 </p>
               </div>
 
-              {/* Toggleable Persian Living vs Literal Block */}
+              {/* Toggleable Persian Living vs Literal Block (Soft tinted surface, no heavy border) */}
               {showPersian && (
                 <div
                   dir="rtl"
-                  className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 p-3.5 space-y-3"
+                  className="rounded-2xl bg-[#F7F5F0] dark:bg-[#192026] p-4 space-y-3"
                 >
                   <div>
-                    <div className="text-[11px] font-medium text-indigo-700 dark:text-indigo-400 font-fa">
+                    <div className="text-[11px] font-semibold text-[#0F5C4D] dark:text-emerald-400 font-fa">
                       معادل زنده‌ی فارسی
                     </div>
-                    <p className="mt-1 text-[15px] font-semibold text-slate-900 dark:text-white leading-relaxed font-fa">
+                    <p className="mt-1 text-[15.5px] font-bold text-[#14171A] dark:text-white leading-7 font-fa">
                       {activeSense.persianLivingMeaning}
                     </p>
                   </div>
-                  <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 font-fa">
+                  <div className="pt-2.5 border-t border-[#E7E3DA] dark:border-[#242E36]">
+                    <div className="text-[11px] font-medium text-[#6B727A] dark:text-[#8E98A2] font-fa">
                       ترجمه‌ی دقیق تحت‌اللفظی
                     </div>
-                    <p className="mt-1 text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-fa">
+                    <p className="mt-1 text-sm text-[#3C434A] dark:text-[#CBD3DB] leading-relaxed font-fa">
                       {activeSense.persianLiteralMeaning}
                     </p>
                   </div>
@@ -371,125 +377,137 @@ export function DeepLearnCard({
               )}
 
               {/* Grammar Pattern */}
-              <div dir="ltr" className="space-y-1.5">
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Grammar Pattern
+              {activeSense.grammarPattern && (
+                <div dir="ltr" className="space-y-1.5">
+                  <div className="text-xs font-medium text-[#7D858D] dark:text-[#8E98A2]">
+                    Grammar Pattern
+                  </div>
+                  <div className="px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] dark:bg-[#192026] font-mono text-xs text-[#23292F] dark:text-[#D9E0E6]">
+                    {activeSense.grammarPattern}
+                  </div>
                 </div>
-                <div className="px-3 py-2 rounded-lg bg-slate-100/80 dark:bg-slate-900/80 font-mono text-xs text-slate-800 dark:text-slate-200 border border-slate-200/60 dark:border-slate-800">
-                  {activeSense.grammarPattern}
-                </div>
-              </div>
+              )}
 
-              {/* Collocations */}
-              <div dir="ltr" className="space-y-1.5">
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  High-Value Collocations
+              {/* Interactive Collocations */}
+              {activeSense.collocations.length > 0 && (
+                <div dir="ltr" className="space-y-2">
+                  <div className="text-xs font-medium text-[#7D858D] dark:text-[#8E98A2]">
+                    High-Value Collocations
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeSense.collocations.map((col) => (
+                      <button
+                        key={col}
+                        type="button"
+                        onClick={() => triggerSpeak(col, 'en-US', `col_${col}`)}
+                        className={`min-h-[34px] px-3 py-1 rounded-xl border text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
+                          speakingKey === `col_${col}`
+                            ? 'bg-[#0F5C4D]/10 border-[#0F5C4D] text-[#0F5C4D] dark:bg-emerald-500/15 dark:border-emerald-500 dark:text-emerald-300'
+                            : 'bg-[#FAF8F4] dark:bg-[#192026] border-[#E5E0D5] dark:border-[#263038] text-[#2A3036] dark:text-[#D9E0E6] hover:border-[#0F5C4D]/45 dark:hover:border-emerald-500/50'
+                        }`}
+                      >
+                        <span>{col}</span>
+                        <Volume2 className="w-3 h-3 text-[#7D858D]" />
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeSense.collocations.map((col) => (
-                    <button
-                      key={col}
-                      type="button"
-                      onClick={() => triggerSpeak(col, 'en-US', `col_${col}`)}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs font-medium text-slate-800 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors flex items-center gap-1.5"
-                    >
-                      <span>{col}</span>
-                      <Volume2 className="w-3 h-3 text-slate-400" />
-                    </button>
-                  ))}
-                </div>
-              </div>
+              )}
 
               {/* Nuance Comparison */}
-              <div
-                dir="rtl"
-                className="rounded-xl bg-indigo-50/55 dark:bg-indigo-950/25 border border-indigo-200/60 dark:border-indigo-900/60 p-3.5 space-y-1"
-              >
-                <div className="text-xs font-semibold text-indigo-800 dark:text-indigo-300 font-fa">
-                  مقایسه‌ی ظریف و تفاوت کاربرد
+              {activeSense.nuanceComparison && (
+                <div
+                  dir="rtl"
+                  className="pt-4 border-t border-[#EFECE4] dark:border-[#1E252B] space-y-1"
+                >
+                  <div className="text-xs font-semibold text-[#0F5C4D] dark:text-emerald-400 font-fa">
+                    مقایسه‌ی ظریف و تفاوت کاربرد
+                  </div>
+                  <p className="text-sm leading-7 text-[#3C434A] dark:text-[#CBD3DB] font-fa">
+                    {activeSense.nuanceComparison}
+                  </p>
                 </div>
-                <p className="text-sm leading-7 text-slate-700 dark:text-slate-300 font-fa">
-                  {activeSense.nuanceComparison}
-                </p>
-              </div>
+              )}
 
               {/* Conversational Examples */}
-              <div className="space-y-2.5 pt-1">
-                <div dir="rtl" className="text-xs font-semibold text-slate-500 dark:text-slate-400 font-fa">
-                  مثال‌های طبیعی در مکالمه
-                </div>
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {activeSense.examples.map((ex, i) => (
-                    <div key={i} className="py-3 first:pt-1 last:pb-0 space-y-1.5">
-                      <div dir="ltr" className="flex items-start justify-between gap-2">
-                        <p className="text-sm leading-relaxed text-slate-900 dark:text-slate-100 font-en">
-                          {ex.en}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => triggerSpeak(ex.en, 'en-US', `ex_${i}`)}
-                          aria-label={`پخش مثال ${i + 1}`}
-                          className="shrink-0 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                        >
-                          <Volume2 className="w-4 h-4" />
-                        </button>
+              {activeSense.examples.length > 0 && (
+                <div className="pt-4 border-t border-[#EFECE4] dark:border-[#1E252B] space-y-2.5">
+                  <div dir="rtl" className="text-xs font-semibold text-[#6B727A] dark:text-[#8E98A2] font-fa">
+                    مثال‌های طبیعی در مکالمه
+                  </div>
+                  <div className="divide-y divide-[#F1EEE7] dark:divide-[#1E252B]">
+                    {activeSense.examples.map((ex, i) => (
+                      <div key={i} className="py-3 first:pt-1 last:pb-0 space-y-1.5">
+                        <div dir="ltr" className="flex items-start justify-between gap-2.5">
+                          <p className="text-[14.5px] leading-relaxed text-[#14171A] dark:text-[#ECEFF1] font-en">
+                            {ex.en}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => triggerSpeak(ex.en, 'en-US', `ex_${i}`)}
+                            aria-label={`پخش مثال ${i + 1}`}
+                            className="shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-[#7D858D] hover:text-[#0F5C4D] dark:hover:text-emerald-400 hover:bg-[#F3F0E8] dark:hover:bg-[#1C2329] transition-colors"
+                          >
+                            <Volume2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        {showPersian && (
+                          <p
+                            dir="rtl"
+                            className="text-xs leading-6 text-[#5A626A] dark:text-[#98A2AC] font-fa"
+                          >
+                            {ex.fa}
+                          </p>
+                        )}
                       </div>
-                      {showPersian && (
-                        <p
-                          dir="rtl"
-                          className="text-xs leading-6 text-slate-600 dark:text-slate-400 font-fa"
-                        >
-                          {ex.fa}
-                        </p>
-                      )}
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </section>
 
-          {/* Collapsible Card 1: Persian Traps */}
+          {/* Collapsible 1: Persian Traps */}
           {hasTraps && (
-            <section className="rounded-2xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/25 overflow-hidden">
+            <section className="rounded-2xl border border-amber-300/75 dark:border-amber-800/60 bg-amber-50/75 dark:bg-amber-950/20 overflow-hidden">
               <button
                 type="button"
                 aria-expanded={trapsOpen}
                 onClick={() => setTrapsOpen((o) => !o)}
                 dir="rtl"
-                className="w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 text-right"
+                className="w-full min-h-[50px] px-4 py-3 flex items-center justify-between gap-3 text-right"
               >
-                <div className="flex items-center gap-2 text-amber-900 dark:text-amber-300">
+                <div className="flex items-center gap-2 text-[#92400E] dark:text-amber-300">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
-                  <span className="text-sm font-semibold font-fa">تله‌های فارسی‌زبانان</span>
+                  <span className="text-sm font-bold font-fa">تله‌های فارسی‌زبانان</span>
                 </div>
                 {trapsOpen ? (
-                  <ChevronUp className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+                  <ChevronUp className="w-4 h-4 text-[#B45309] dark:text-amber-400" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+                  <ChevronDown className="w-4 h-4 text-[#B45309] dark:text-amber-400" />
                 )}
               </button>
               {trapsOpen && (
                 <div
                   dir="rtl"
-                  className="px-4 pb-4 space-y-2.5 border-t border-amber-200/70 dark:border-amber-900/50 pt-3"
+                  className="px-4 pb-4 space-y-3 border-t border-amber-200/70 dark:border-amber-900/50 pt-3.5"
                 >
                   {word.persianTraps.pronunciationTrap && (
                     <div className="space-y-0.5">
-                      <div className="text-xs font-semibold text-amber-900 dark:text-amber-300 font-fa">
+                      <div className="text-xs font-semibold text-[#92400E] dark:text-amber-300 font-fa">
                         تله‌ی تلفظ
                       </div>
-                      <p className="text-sm leading-7 text-slate-800 dark:text-slate-200 font-fa">
+                      <p className="text-sm leading-7 text-[#2A3036] dark:text-[#DDE3E8] font-fa">
                         {renderBidiText(word.persianTraps.pronunciationTrap)}
                       </p>
                     </div>
                   )}
                   {word.persianTraps.meaningTrap && (
                     <div className="space-y-0.5">
-                      <div className="text-xs font-semibold text-amber-900 dark:text-amber-300 font-fa">
+                      <div className="text-xs font-semibold text-[#92400E] dark:text-amber-300 font-fa">
                         تله‌ی معنایی
                       </div>
-                      <p className="text-sm leading-7 text-slate-800 dark:text-slate-200 font-fa">
+                      <p className="text-sm leading-7 text-[#2A3036] dark:text-[#DDE3E8] font-fa">
                         {renderBidiText(word.persianTraps.meaningTrap)}
                       </p>
                     </div>
@@ -499,77 +517,81 @@ export function DeepLearnCard({
             </section>
           )}
 
-          {/* Collapsible Card 2: Etymology & Word Family */}
-          <section className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131A26] overflow-hidden">
+          {/* Collapsible 2: Etymology & Word Family */}
+          <section className="rounded-2xl border border-[#E5E0D5] dark:border-[#232B32] bg-white dark:bg-[#14191D] overflow-hidden">
             <button
               type="button"
               aria-expanded={etymologyOpen}
               onClick={() => setEtymologyOpen((o) => !o)}
               dir="rtl"
-              className="w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 text-right"
+              className="w-full min-h-[50px] px-4 py-3 flex items-center justify-between gap-3 text-right"
             >
-              <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
-                <GitBranch className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
-                <span className="text-sm font-semibold font-fa">ریشه و خانواده‌ی کلمه</span>
+              <div className="flex items-center gap-2 text-[#14171A] dark:text-white">
+                <GitBranch className="w-4 h-4 shrink-0 text-[#0F5C4D] dark:text-emerald-400" />
+                <span className="text-sm font-bold font-fa">ریشه و خانواده‌ی کلمه</span>
               </div>
               {etymologyOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-500" />
+                <ChevronUp className="w-4 h-4 text-[#6B727A]" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-500" />
+                <ChevronDown className="w-4 h-4 text-[#6B727A]" />
               )}
             </button>
             {etymologyOpen && (
-              <div className="px-4 pb-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+              <div className="px-4 pb-4 pt-3.5 border-t border-[#EFECE4] dark:border-[#1E252B] space-y-3.5">
                 <p
                   dir="rtl"
-                  className="text-sm leading-7 text-slate-700 dark:text-slate-300 font-fa"
+                  className="text-sm leading-7 text-[#3C434A] dark:text-[#CBD3DB] font-fa"
                 >
                   {word.etymology.origin}
                 </p>
                 {word.etymology.persianCognate && (
                   <div
                     dir="rtl"
-                    className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/60 px-3 py-2.5"
+                    className="rounded-xl bg-[#0F5C4D]/8 dark:bg-emerald-500/12 px-3.5 py-2.5"
                   >
-                    <div className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 font-fa">
+                    <div className="text-[11px] font-semibold text-[#0F5C4D] dark:text-emerald-300 font-fa">
                       هم‌ریشه‌ی فارسی (هندواروپایی)
                     </div>
-                    <div className="mt-0.5 text-sm font-medium text-emerald-950 dark:text-emerald-100 font-fa">
+                    <div className="mt-0.5 text-sm font-semibold text-[#0B3B31] dark:text-emerald-100 font-fa">
                       {word.etymology.persianCognate}
                     </div>
                   </div>
                 )}
-                <div dir="ltr" className="space-y-1.5">
-                  <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    Word Family
+                {word.etymology.wordFamily.length > 0 && (
+                  <div dir="ltr" className="space-y-1.5">
+                    <div className="text-xs font-medium text-[#7D858D] dark:text-[#8E98A2]">
+                      Word Family
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium text-[#2A3036] dark:text-[#D9E0E6] font-en">
+                      {word.etymology.wordFamily.map((member, idx) => (
+                        <span key={member} className="inline-flex items-center gap-2.5">
+                          <span>{member}</span>
+                          {idx < word.etymology.wordFamily.length - 1 && (
+                            <span aria-hidden="true" className="text-[#C8C2B6] dark:text-[#3A454F]">
+                              ·
+                            </span>
+                          )}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {word.etymology.wordFamily.map((member) => (
-                      <span
-                        key={member}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 font-en"
-                      >
-                        {member}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                )}
               </div>
             )}
           </section>
 
-          {/* Personal Note & Sentences */}
-          <section className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131A26] p-4 space-y-3">
+          {/* Personal Note & Saved Arena Sentences */}
+          <section className="rounded-2xl border border-[#E5E0D5] dark:border-[#232B32] bg-white dark:bg-[#14191D] p-4 sm:p-5 space-y-3">
             <div dir="rtl" className="flex items-center justify-between">
               <label
                 htmlFor="personal-note-input"
-                className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100 font-fa"
+                className="flex items-center gap-2 text-sm font-bold text-[#14171A] dark:text-white font-fa"
               >
-                <BookMarked className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <BookMarked className="w-4 h-4 text-[#0F5C4D] dark:text-emerald-400" />
                 <span>یادداشت شخصی من</span>
               </label>
               {noteSavedTick && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 font-fa">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F5C4D] dark:text-emerald-400 font-fa">
                   <Check className="w-3.5 h-3.5" />
                   ذخیره شد
                 </span>
@@ -582,27 +604,27 @@ export function DeepLearnCard({
               value={noteDraft}
               onChange={(e) => onNoteChange(e.target.value)}
               placeholder="نکته‌ی شخصی، کد حافظه یا موقعیتی که این کلمه را شنیده‌اید بنویسید..."
-              className="w-full rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 font-fa focus:outline-none focus:border-indigo-500 transition-colors resize-none"
+              className="w-full rounded-xl bg-[#F7F5F0] dark:bg-[#192026] border border-[#E5E0D5] dark:border-[#263038] px-3.5 py-2.5 text-sm text-[#14171A] dark:text-[#ECEFF1] placeholder:text-[#8E969E] font-fa focus:outline-none focus:border-[#0F5C4D] dark:focus:border-emerald-500 transition-colors resize-none"
             />
 
             {record && record.personalSentences.length > 0 && (
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                <div dir="rtl" className="text-xs font-semibold text-slate-500 dark:text-slate-400 font-fa">
+              <div className="pt-3 border-t border-[#EFECE4] dark:border-[#1E252B] space-y-2.5">
+                <div dir="rtl" className="text-xs font-semibold text-[#6B727A] dark:text-[#8E98A2] font-fa">
                   جملات ساخته‌شده در آرنا ({toPersianDigits(record.personalSentences.length)})
                 </div>
                 <div className="space-y-2">
                   {record.personalSentences.map((item, idx) => (
                     <div
                       key={`${item.createdAt}_${idx}`}
-                      className="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-3 space-y-1.5"
+                      className="rounded-xl bg-[#F7F5F0] dark:bg-[#192026] p-3.5 space-y-1.5"
                     >
-                      <p dir="ltr" className="text-xs text-slate-900 dark:text-slate-100 font-en">
+                      <p dir="ltr" className="text-xs font-medium text-[#14171A] dark:text-[#ECEFF1] font-en">
                         “{item.text}”
                       </p>
                       {item.feedback && (
                         <p
                           dir="rtl"
-                          className="text-xs leading-6 text-indigo-800 dark:text-indigo-300 font-fa whitespace-pre-line"
+                          className="text-xs leading-6 text-[#0F5C4D] dark:text-emerald-300 font-fa whitespace-pre-line"
                         >
                           {item.feedback}
                         </p>
@@ -615,22 +637,22 @@ export function DeepLearnCard({
           </section>
         </div>
 
-        {/* Context-Aware Sticky Primary CTA */}
-        <footer className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-[#F7F8FA] via-[#F7F8FA] to-transparent dark:from-[#0B0F17] dark:via-[#0B0F17] pt-6">
+        {/* Sticky Frosted Bottom Action Dock */}
+        <footer className="absolute bottom-0 inset-x-0 px-4 sm:px-6 pb-4 pt-7 bg-gradient-to-t from-[#F7F5F0] via-[#F7F5F0] to-transparent dark:from-[#0E1215] dark:via-[#0E1215]">
           {status === 'learning' ? (
             <div className="flex items-center gap-2.5" dir="rtl">
-              <div className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white dark:bg-[#131A26] border border-slate-200 dark:border-slate-800">
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-fa">
+              <div className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#14191D] border border-[#E5E0D5] dark:border-[#232B32]">
+                <div className="text-[11px] text-[#6B727A] dark:text-[#8E98A2] font-fa">
                   وضعیت مرور فعال
                 </div>
-                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 font-fa truncate">
+                <div className="text-xs font-bold text-[#14171A] dark:text-white font-fa truncate">
                   {countdownLabel}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handlePrimaryCta}
-                className="min-h-[48px] px-5 rounded-xl bg-indigo-700 hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-sm font-semibold font-fa flex items-center gap-2 transition-colors shrink-0"
+                className="min-h-[48px] px-5 rounded-xl bg-[#0F5C4D] hover:bg-[#0B483C] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-semibold font-fa inline-flex items-center gap-2 whitespace-nowrap transition-all active:scale-[0.98] shrink-0"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>مرور الان</span>
@@ -638,11 +660,11 @@ export function DeepLearnCard({
             </div>
           ) : status === 'mastered' ? (
             <div className="flex items-center gap-2.5" dir="rtl">
-              <div className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/60">
-                <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-fa">
+              <div className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#0F5C4D]/10 dark:bg-emerald-500/15 border border-[#0F5C4D]/25 dark:border-emerald-500/30">
+                <div className="text-[11px] text-[#0F5C4D] dark:text-emerald-300 font-fa">
                   یادگرفته‌شده
                 </div>
-                <div className="text-xs font-semibold text-emerald-950 dark:text-emerald-100 font-fa truncate">
+                <div className="text-xs font-bold text-[#0B3B31] dark:text-emerald-100 font-fa truncate">
                   {record?.masteredSource === 'already_known'
                     ? 'از قبل بلد بودم'
                     : record?.masteredSource === 'srs_graduated'
@@ -653,7 +675,7 @@ export function DeepLearnCard({
               <button
                 type="button"
                 onClick={handlePrimaryCta}
-                className="min-h-[48px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-sm font-semibold font-fa transition-colors shrink-0"
+                className="min-h-[48px] px-5 rounded-xl bg-[#14171A] hover:bg-[#2A3036] dark:bg-white dark:hover:bg-[#E5E8EC] text-white dark:text-[#14171A] text-sm font-semibold font-fa whitespace-nowrap transition-colors shrink-0"
               >
                 تمرین دوباره
               </button>
@@ -663,7 +685,7 @@ export function DeepLearnCard({
               type="button"
               onClick={handlePrimaryCta}
               dir="rtl"
-              className="w-full min-h-[48px] px-5 rounded-xl bg-indigo-700 hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-sm font-semibold font-fa flex items-center justify-center gap-2 shadow-sm transition-colors"
+              className="w-full min-h-[50px] px-5 rounded-xl bg-[#0F5C4D] hover:bg-[#0B483C] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-semibold font-fa flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.99]"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>شروع تمرین این لغت</span>

@@ -493,11 +493,54 @@ export function validateBackupSnapshot(raw: unknown): ValidationResult<LexiCoreB
   };
 }
 
-export function mergeById<T extends { id: string }>(existing: T[], incoming: T[]): T[] {
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
+function deepMergeObjects<T>(base: T, incoming: T): T {
+  if (!isPlainObject(base) || !isPlainObject(incoming)) {
+    return incoming;
+  }
+  const result: Record<string, unknown> = { ...base };
+  for (const key of Object.keys(incoming)) {
+    const nextVal = incoming[key];
+    const prevVal = result[key];
+    if (nextVal === undefined) continue;
+    if (isPlainObject(prevVal) && isPlainObject(nextVal)) {
+      result[key] = deepMergeObjects(prevVal, nextVal);
+    } else if (Array.isArray(prevVal) && Array.isArray(nextVal)) {
+      result[key] = nextVal.length > 0 ? nextVal : prevVal;
+    } else if (typeof nextVal === 'string') {
+      result[key] = nextVal.trim().length > 0 ? nextVal : prevVal;
+    } else {
+      result[key] = nextVal;
+    }
+  }
+  return result as T;
+}
+
+/**
+ * Performs deep merging of catalog entries (words.json / stories.json) keyed by unique `id`.
+ * Preserves existing nested fields when incoming records omit optional properties and updates matching IDs cleanly.
+ */
+export function deepMergeById<T extends { id: string }>(existing: T[], incoming: T[]): T[] {
   const map = new Map<string, T>();
-  for (const item of existing) map.set(item.id, item);
-  for (const item of incoming) map.set(item.id, item);
+  for (const item of existing) {
+    if (item && typeof item.id === 'string' && item.id.trim()) {
+      map.set(item.id.trim(), item);
+    }
+  }
+  for (const item of incoming) {
+    if (!item || typeof item.id !== 'string' || !item.id.trim()) continue;
+    const key = item.id.trim();
+    const prev = map.get(key);
+    map.set(key, prev ? deepMergeObjects(prev, item) : item);
+  }
   return Array.from(map.values());
+}
+
+export function mergeById<T extends { id: string }>(existing: T[], incoming: T[]): T[] {
+  return deepMergeById(existing, incoming);
 }
 
 const VALID_REGISTERS = new Set(['formal', 'neutral', 'casual', 'slang', 'literary']);
@@ -830,6 +873,47 @@ function attemptCloseSingleObject(text: string): unknown | null {
   }
 
   return null;
+}
+
+export interface JsonRepairResult {
+  ok: boolean;
+  data: unknown | null;
+  repaired: boolean;
+  prunedTrailingFragment: boolean;
+}
+
+/**
+ * Safely repairs truncated or malformed JSON strings from external sources.
+ * Uses an iterative single-pass scan to locate the last valid JSON object in a broken array
+ * (or wrapped envelope) and prunes any trailing incomplete fragment to prevent parse failures.
+ */
+export function repairTruncatedJson(rawText: string): JsonRepairResult {
+  const direct = tryParseJsonString(rawText);
+  if (direct.ok) {
+    return {
+      ok: true,
+      data: direct.value,
+      repaired: false,
+      prunedTrailingFragment: false,
+    };
+  }
+
+  const rescued = extractCompleteObjectsFromTruncatedJson(rawText);
+  if (rescued.items.length > 0) {
+    return {
+      ok: true,
+      data: rescued.items,
+      repaired: true,
+      prunedTrailingFragment: rescued.droppedIncompleteTail,
+    };
+  }
+
+  return {
+    ok: false,
+    data: null,
+    repaired: false,
+    prunedTrailingFragment: false,
+  };
 }
 
 /**

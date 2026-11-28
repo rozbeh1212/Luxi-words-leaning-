@@ -9,7 +9,7 @@ interface BottomNavProps {
   dueCount: number;
 }
 
-const NAV_ITEMS: Array<{
+export const NAV_ITEMS: Array<{
   id: AppTab;
   labelFa: string;
   labelEn: string;
@@ -25,9 +25,9 @@ export function BottomNav({ activeTab, onSelectTab, dueCount }: BottomNavProps) 
   return (
     <nav
       aria-label="ناوبری اصلی"
-      className="sticky bottom-0 z-30 w-full bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 pb-safe"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FBF9F5]/92 dark:bg-[#11161A]/92 backdrop-blur-xl border-t border-[#E5E0D5] dark:border-[#1E252B] pb-safe"
     >
-      <div className="grid grid-cols-4 h-16 items-center px-1" dir="rtl">
+      <div className="grid grid-cols-4 h-16 items-center px-2" dir="rtl">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -38,32 +38,34 @@ export function BottomNav({ activeTab, onSelectTab, dueCount }: BottomNavProps) 
               onClick={() => onSelectTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
               aria-label={`${item.labelFa} (${item.labelEn})`}
-              className={`relative flex flex-col items-center justify-center min-h-[48px] rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+              className={`relative flex flex-col items-center justify-center min-h-[48px] rounded-xl transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-[#0F5C4D] ${
                 isActive
-                  ? 'text-indigo-700 dark:text-indigo-400'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  ? 'text-[#0F5C4D] dark:text-emerald-400'
+                  : 'text-[#6A7178] dark:text-[#8E98A2] hover:text-[#14171A] dark:hover:text-white'
               }`}
             >
-              <div className="relative flex items-center justify-center">
-                <Icon className="w-[21px] h-[21px]" strokeWidth={isActive ? 2.3 : 1.8} />
+              <div
+                className={`relative flex items-center justify-center w-11 h-7 rounded-full transition-colors duration-150 ${
+                  isActive ? 'bg-[#0F5C4D]/10 dark:bg-emerald-500/15' : 'bg-transparent'
+                }`}
+              >
+                <Icon className="w-[19px] h-[19px]" strokeWidth={isActive ? 2.25 : 1.75} />
                 {item.id === 'practice' && dueCount > 0 && (
                   <span
                     data-testid="practice-due-badge"
-                    className="absolute -top-1.5 -left-3 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-indigo-600 dark:bg-indigo-500 text-white text-[10px] font-semibold tabular-nums font-fa leading-none"
+                    className="absolute -top-1 -left-1 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full bg-[#0F5C4D] dark:bg-emerald-500 text-white dark:text-[#081C17] text-[10px] font-bold tabular-nums font-fa leading-none"
                   >
                     {toPersianDigits(dueCount)}
                   </span>
                 )}
               </div>
-              <span className="mt-1 text-[11px] font-medium font-fa leading-none whitespace-nowrap">
+              <span
+                className={`mt-1 text-[11px] font-fa leading-none whitespace-nowrap ${
+                  isActive ? 'font-semibold' : 'font-medium'
+                }`}
+              >
                 {item.labelFa}
               </span>
-              {isActive && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 inset-x-5 h-[2px] rounded-b-full bg-indigo-600 dark:bg-indigo-400"
-                />
-              )}
             </button>
           );
         })}
