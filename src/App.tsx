@@ -13,16 +13,23 @@ import { PracticeTab } from './components/PracticeTab';
 import { MyWordsTab } from './components/MyWordsTab';
 import { SettingsTab } from './components/SettingsTab';
 import { DeepLearnCard } from './components/DeepLearnCard';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { toPersianDigits } from './services/progressEngine';
 
 function LexiCoreShell() {
-  const { isHydrated, counts, stats, theme, toggleTheme } = useProgress();
+  const { isHydrated, counts, stats, theme, toggleTheme, wordById } = useProgress();
   const [activeTab, setActiveTab] = useState<AppTab>('discover');
-  const [inspectedWord, setInspectedWord] = useState<WordEntry | null>(null);
+  const [inspectedWordId, setInspectedWordId] = useState<string | null>(null);
   const [focusedPracticeWordId, setFocusedPracticeWordId] = useState<string | null>(null);
 
+  const inspectedWord = inspectedWordId ? wordById.get(inspectedWordId) ?? null : null;
+
+  const handleInspectWord = (word: WordEntry) => {
+    setInspectedWordId(word.id);
+  };
+
   const handleStartPracticeWord = (wordId: string) => {
-    setInspectedWord(null);
+    setInspectedWordId(null);
     setFocusedPracticeWordId(wordId);
     setActiveTab('practice');
   };
@@ -96,6 +103,8 @@ function LexiCoreShell() {
               </span>
             </div>
 
+            <PWAInstallButton />
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -107,6 +116,8 @@ function LexiCoreShell() {
           </div>
         </div>
       </header>
+
+      <OfflineIndicator />
 
       {/* Main Content Stage */}
       <main className="flex-1 w-full max-w-5xl mx-auto pb-24 md:pb-12">
@@ -123,7 +134,7 @@ function LexiCoreShell() {
           <>
             {activeTab === 'discover' && (
               <DiscoverTab
-                onInspectWord={setInspectedWord}
+                onInspectWord={handleInspectWord}
                 onGoToPractice={() => setActiveTab('practice')}
               />
             )}
@@ -131,11 +142,11 @@ function LexiCoreShell() {
               <PracticeTab
                 focusedWordId={focusedPracticeWordId}
                 onClearFocusedWord={() => setFocusedPracticeWordId(null)}
-                onInspectWord={setInspectedWord}
+                onInspectWord={handleInspectWord}
               />
             )}
-            {activeTab === 'my_words' && <MyWordsTab onInspectWord={setInspectedWord} />}
-            {activeTab === 'settings' && <SettingsTab />}
+            {activeTab === 'my_words' && <MyWordsTab onInspectWord={handleInspectWord} />}
+            {activeTab === 'settings' && <SettingsTab onInspectWord={handleInspectWord} />}
           </>
         )}
       </main>
@@ -151,7 +162,7 @@ function LexiCoreShell() {
       {inspectedWord && (
         <DeepLearnCard
           word={inspectedWord}
-          onClose={() => setInspectedWord(null)}
+          onClose={() => setInspectedWordId(null)}
           onStartPracticeWord={handleStartPracticeWord}
         />
       )}

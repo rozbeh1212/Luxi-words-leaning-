@@ -10,6 +10,7 @@ import {
   DAY_MS,
   buildClozeSentence,
   createEmptyStats,
+  evaluateUserMilestones,
   formatIntervalPreview,
   formatNextReviewCountdown,
   getEffectiveStatus,
@@ -28,6 +29,9 @@ import {
   generateWordsTemplate,
   ingestSmartContent,
   mergeById,
+  mergeStories,
+  mergeWords,
+  repairJson,
   repairTruncatedJson,
   validateBackupSnapshot,
   validateStoriesPack,
@@ -421,6 +425,156 @@ test('repairTruncatedJson and deepMergeById prune broken trailing objects and de
   assert.deepEqual(merged[0], { id: 'w_1', nested: { a: 'keep', b: 'new' } });
   assert.deepEqual(merged[1], { id: 'w_2', nested: { a: 'fresh', b: 'ok' } });
 });
+
+test('mergeWords and mergeStories validate against schema, filter duplicate IDs, and deep-merge by id', () => {
+  const existingWords = wordsSeed as WordEntry[];
+  const existingStories = storiesSeed as typeof storiesSeed;
+  const templateWord = generateWordsTemplate()[0];
+  const templateStory = generateStoriesTemplate()[0];
+
+  // Duplicate ID inside incoming batch + invalid partial entry + update to existing seed word
+  const updatedAddress: WordEntry = {
+    ...existingWords[0],
+    etymology: {
+      ...existingWords[0].etymology,
+      origin: '', // Empty string should preserve existing origin during deep merge
+      wordFamily: [...existingWords[0].etymology.wordFamily, 'addressee'],
+    },
+  };
+  const malformedWord = { id: 'w_bad', word: 'broken' } as unknown as WordEntry;
+
+  const mergedWords = mergeWords(
+    [templateWord, { ...templateWord, id: templateWord.id.toUpperCase() }, updatedAddress, malformedWord],
+    existingWords
+  );
+  // 3 existing + 1 new unique valid word (duplicate ID & malformed word filtered out)
+  assert.equal(mergedWords.length, existingWords.length + 1);
+  const mergedAddress = mergedWords.find((w) => w.id === existingWords[0].id);
+  assert.ok(mergedAddress);
+  assert.equal(mergedAddress.etymology.origin, existingWords[0].etymology.origin);
+  assert.ok(mergedAddress.etymology.wordFamily.includes('addressee'));
+
+  // Stories: valid + duplicate ID + malformed entry
+  const malformedStory = { id: 's_bad', title: 'Incomplete' } as unknown as (typeof templateStory);
+  const mergedStories = mergeStories(
+    [templateStory, { ...templateStory, id: templateStory.id.toUpperCase() }, malformedStory],
+    existingStories as never
+  );
+  assert.equal(mergedStories.length, existingStories.length + 1);
+});
+
+test('repairJson iteratively recovers valid JSON strings from truncated arrays/objects and returns null for garbage', () => {
+  const truncatedArray = '[{"id":"a","v":1},{"id":"b","v":2},{"id":"c","v":"cut off mid-val';
+  const repairedArrayStr = repairJson(truncatedArray);
+  assert.ok(repairedArrayStr !== null);
+  const parsedArray = JSON.parse(repairedArrayStr);
+  assert.equal(Array.isArray(parsedArray), true);
+  assert.equal(parsedArray.length, 2);
+  assert.equal(parsedArray[1].id, 'b');
+
+  // Truncated single object ending mid-property
+  const truncatedObj = '{"id":"w_1","word":"calm","meta":{"rank":120},"tail":"incomp';
+  const repairedObjStr = repairJson(truncatedObj);
+  assert.ok(repairedObjStr !== null);
+  const parsedObj = JSON.parse(repairedObjStr);
+  assert.equal(parsedObj.id, 'w_1');
+  assert.equal(parsedObj.meta.rank, 120);
+
+  // Real truncated uploaded file words_a711b6aa.json
+  const fixturePath = path.resolve(process.cwd(), 'public/assets/aistudio/words_a711b6aa.json');
+  const rawTruncated = fs.readFileSync(fixturePath, 'utf-8');
+  const repairedFixtureStr = repairJson(rawTruncated);
+  assert.ok(repairedFixtureStr !== null);
+  const parsedFixture = JSON.parse(repairedFixtureStr);
+  assert.equal(Array.isArray(parsedFixture), true);
+  assert.equal(parsedFixture.length, 7);
+
+  // Completely invalid input returns null
+  assert.equal(repairJson('not json at all'), null);
+  assert.equal(repairJson('   '), null);
+});
+
+test('User Milestones track morning/night reviews, unlock Early Bird & Deep Diver accurately, and preserve counters in backups', () => {
+  const words = wordsSeed as WordEntry[];
+
+  // Fresh user has all 6 milestones locked with 0 progress
+  const initialMilestones = evaluateUserMilestones(createEmptyStats(), {}, words);
+  assert.equal(initialMilestones.length, 6);
+  assert.equal(initialMilestones.every((m) => !m.unlocked), true);
+
+  // Morning review (08:30 local) unlocks Early Bird, afternoon (15:00) increments neither, night (23:15) unlocks Night Owl
+  const morningTs = new Date(2026, 10, 28, 8, 30, 0).getTime();
+  const afternoonTs = new Date(2026, 10, 28, 15, 0, 0).getTime();
+  const nightTs = new Date(2026, 10, 28, 23, 15, 0).getTime();
+
+  let stats = createEmptyStats();
+  stats = recordActivityInStats(stats, 'learn', morningTs);
+  assert.equal(stats.morningReviewsCount, 0);
+
+  stats = recordActivityInStats(stats, 'review', morningTs);
+  assert.equal(stats.morningReviewsCount, 1);
+  assert.equal(stats.nightReviewsCount, 0);
+
+  stats = recordActivityInStats(stats, 'review', afternoonTs);
+  assert.equal(stats.morningReviewsCount, 1);
+  assert.equal(stats.nightReviewsCount, 0);
+
+  stats = recordActivityInStats(stats, 'review', nightTs);
+  assert.equal(stats.nightReviewsCount, 1);
+
+  // Master all 3 seed words + add personal note & sentence
+  const progress = {
+    [words[0].id]: {
+      ...markAlreadyKnown(words[0].id, undefined, morningTs),
+      personalNote: 'Remember two meanings',
+    },
+    [words[1].id]: {
+      ...markAlreadyKnown(words[1].id, undefined, morningTs),
+      personalSentences: [{ text: 'That was a subtle hint.', createdAt: morningTs }],
+    },
+    [words[2].id]: markAlreadyKnown(words[2].id, undefined, morningTs),
+  };
+
+  const richStats = {
+    ...stats,
+    dailyStreak: 3,
+    totalReviewsCompleted: 10,
+  };
+
+  const unlockedMilestones = evaluateUserMilestones(richStats, progress, words);
+  const byId = new Map(unlockedMilestones.map((m) => [m.id, m]));
+
+  assert.equal(byId.get('early_bird')?.unlocked, true);
+  assert.equal(byId.get('deep_diver')?.unlocked, true);
+  assert.equal(byId.get('deep_diver')?.current, 3);
+  assert.equal(byId.get('steady_flame')?.unlocked, true);
+  assert.equal(byId.get('memory_builder')?.unlocked, true);
+  assert.equal(byId.get('context_crafter')?.unlocked, true);
+  assert.equal(byId.get('night_owl')?.unlocked, true);
+
+  // Legacy fallback: even without morningReviewsCount, a record's lastReviewedAt in morning unlocks Early Bird
+  const legacyRec = processSrsReview(words[0].id, undefined, 'good', morningTs).record;
+  const legacyMilestones = evaluateUserMilestones(
+    { dailyStreak: 1, lastActiveDate: '2026-11-28', totalReviewsCompleted: 1, historyByDate: {} },
+    { [words[0].id]: legacyRec },
+    words
+  );
+  assert.equal(legacyMilestones.find((m) => m.id === 'early_bird')?.unlocked, true);
+  assert.equal(legacyMilestones.find((m) => m.id === 'deep_diver')?.unlocked, false);
+
+  // Backup validation preserves morningReviewsCount & nightReviewsCount
+  const backupCheck = validateBackupSnapshot({
+    version: 1,
+    exportedAt: new Date(morningTs).toISOString(),
+    userProgress: progress,
+    userStats: richStats,
+    customPacks: { words: null, stories: null },
+  });
+  assert.equal(backupCheck.ok, true);
+  assert.equal(backupCheck.data?.userStats.morningReviewsCount, 1);
+  assert.equal(backupCheck.data?.userStats.nightReviewsCount, 1);
+});
+
 
 
 

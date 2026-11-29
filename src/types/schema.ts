@@ -45,6 +45,7 @@ export interface WordEntry {
   word: string;
   frequencyRank: number;
   overallCefr: CefrLevel;
+  tags?: string[];
   phonetics: WordPhonetics;
   senses: WordSense[];
   persianTraps: PersianTraps;
@@ -109,6 +110,30 @@ export interface UserStats {
   lastActiveDate: string;
   totalReviewsCompleted: number;
   historyByDate: Record<string, DailyActivity>;
+  morningReviewsCount?: number;
+  nightReviewsCount?: number;
+}
+
+export type MilestoneId =
+  | 'early_bird'
+  | 'deep_diver'
+  | 'steady_flame'
+  | 'memory_builder'
+  | 'context_crafter'
+  | 'night_owl';
+
+export type MilestoneTone = 'amber' | 'emerald' | 'teal' | 'indigo' | 'rose' | 'stone';
+
+export interface UserMilestone {
+  id: MilestoneId;
+  titleEn: string;
+  titleFa: string;
+  descriptionFa: string;
+  unlocked: boolean;
+  current: number;
+  target: number;
+  progressPct: number;
+  tone: MilestoneTone;
 }
 
 export interface CustomPacksData {

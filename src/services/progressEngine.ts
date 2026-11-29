@@ -1,6 +1,7 @@
 import type {
   ReviewRating,
   SrsState,
+  UserMilestone,
   UserStats,
   UserWordRecord,
   WordEntry,
@@ -33,6 +34,8 @@ export function createEmptyStats(): UserStats {
     lastActiveDate: '',
     totalReviewsCompleted: 0,
     historyByDate: {},
+    morningReviewsCount: 0,
+    nightReviewsCount: 0,
   };
 }
 
@@ -413,6 +416,10 @@ export function recordActivityInStats(
     learned: prevDay.learned + (type === 'learn' ? 1 : 0),
   };
 
+  const localHour = new Date(now).getHours();
+  const isMorningReview = type === 'review' && localHour >= 5 && localHour < 12;
+  const isNightReview = type === 'review' && (localHour >= 22 || localHour < 5);
+
   return {
     dailyStreak,
     lastActiveDate: todayKey,
@@ -421,6 +428,8 @@ export function recordActivityInStats(
       ...stats.historyByDate,
       [todayKey]: updatedDay,
     },
+    morningReviewsCount: (stats.morningReviewsCount ?? 0) + (isMorningReview ? 1 : 0),
+    nightReviewsCount: (stats.nightReviewsCount ?? 0) + (isNightReview ? 1 : 0),
   };
 }
 
@@ -504,3 +513,263 @@ export function tokenizeStoryLine(
 
   return segments.length > 0 ? segments : [{ text, wordEntry: null }];
 }
+
+export interface HeatmapCell {
+  dateKey: string;
+  reviewed: number;
+  learned: number;
+  total: number;
+  intensity: 0 | 1 | 2 | 3 | 4;
+  isToday: boolean;
+}
+
+/**
+ * Generates a deterministic daily activity grid ending on `now` for the Study Heatmap.
+ */
+export function buildStudyHeatmap(
+  historyByDate: Record<string, { reviewed: number; learned: number }>,
+  daysCount: number = 84,
+  now: number = Date.now()
+): HeatmapCell[] {
+  const safeDays = Math.max(7, Math.round(daysCount));
+  const todayKey = getDateKey(now);
+  const cells: HeatmapCell[] = [];
+
+  for (let offset = safeDays - 1; offset >= 0; offset--) {
+    const dateKey = getDateKey(now - offset * DAY_MS);
+    const entry = historyByDate[dateKey];
+    const reviewed = entry?.reviewed ?? 0;
+    const learned = entry?.learned ?? 0;
+    const total = reviewed + learned;
+
+    let intensity: 0 | 1 | 2 | 3 | 4 = 0;
+    if (total >= 10) intensity = 4;
+    else if (total >= 5) intensity = 3;
+    else if (total >= 2) intensity = 2;
+    else if (total >= 1) intensity = 1;
+
+    cells.push({
+      dateKey,
+      reviewed,
+      learned,
+      total,
+      intensity,
+      isToday: dateKey === todayKey,
+    });
+  }
+
+  return cells;
+}
+
+export interface HardWordSummary {
+  word: WordEntry;
+  lapses: number;
+  easeFactor: number;
+}
+
+/**
+ * Identifies the most challenging words based on lapse count and low SM-2 ease factor.
+ */
+export function getHardestWords(
+  words: WordEntry[],
+  progress: Record<string, UserWordRecord>,
+  limit: number = 5
+): HardWordSummary[] {
+  const ranked: HardWordSummary[] = [];
+
+  for (const word of words) {
+    const rec = progress[word.id];
+    if (!rec) continue;
+    const lapses = rec.srs.lapses || 0;
+    const ease = rec.srs.easeFactor || DEFAULT_EASE_FACTOR;
+    if (lapses > 0 || ease < 2.35) {
+      ranked.push({ word, lapses, easeFactor: ease });
+    }
+  }
+
+  ranked.sort((a, b) => {
+    if (b.lapses !== a.lapses) return b.lapses - a.lapses;
+    return a.easeFactor - b.easeFactor;
+  });
+
+  return ranked.slice(0, limit);
+}
+
+/**
+ * Deduplicates and cleans a list of topic/deck tags preserving original display casing.
+ */
+export function normalizeTagList(rawTags: unknown): string[] {
+  if (!Array.isArray(rawTags)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const raw of rawTags) {
+    if (typeof raw !== 'string') continue;
+    const cleaned = raw.trim().replace(/\s+/g, ' ');
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+  }
+
+  return result;
+}
+
+export interface TagSummary {
+  tag: string;
+  count: number;
+}
+
+/**
+ * Extracts all unique topic/deck tags across the active vocabulary catalog with counts.
+ */
+export function extractUniqueTags(words: WordEntry[]): TagSummary[] {
+  const counts = new Map<string, { label: string; count: number }>();
+
+  for (const word of words) {
+    const uniqueForWord = normalizeTagList(word.tags);
+    for (const tag of uniqueForWord) {
+      const key = tag.toLowerCase();
+      const prev = counts.get(key);
+      if (prev) {
+        prev.count += 1;
+      } else {
+        counts.set(key, { label: tag, count: 1 });
+      }
+    }
+  }
+
+  return Array.from(counts.values())
+    .map(({ label, count }) => ({ tag: label, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
+function countRecordsReviewedInWindow(
+  progress: Record<string, UserWordRecord>,
+  matcher: (localHour: number) => boolean
+): number {
+  let matched = 0;
+  for (const record of Object.values(progress)) {
+    const lastAt = record.srs.lastReviewedAt;
+    if (typeof lastAt === 'number' && Number.isFinite(lastAt)) {
+      if (matcher(new Date(lastAt).getHours())) {
+        matched += 1;
+      }
+    }
+  }
+  return matched;
+}
+
+function clampProgressPct(current: number, target: number): number {
+  if (target <= 0) return 100;
+  return Math.min(100, Math.round((Math.max(0, current) / target) * 100));
+}
+
+/**
+ * Evaluates all unlockable User Milestones deterministically from user stats and progress records.
+ */
+export function evaluateUserMilestones(
+  stats: UserStats,
+  progress: Record<string, UserWordRecord>,
+  words?: WordEntry[]
+): UserMilestone[] {
+  const activeWordIds = words ? new Set(words.map((w) => w.id)) : null;
+
+  let masteredCount = 0;
+  let personalCreations = 0;
+
+  for (const record of Object.values(progress)) {
+    if (record.status === 'mastered' && (!activeWordIds || activeWordIds.has(record.wordId))) {
+      masteredCount += 1;
+    }
+    personalCreations += record.personalSentences?.length ?? 0;
+    if (record.personalNote && record.personalNote.trim().length > 0) {
+      personalCreations += 1;
+    }
+  }
+
+  const morningReviews = Math.max(
+    stats.morningReviewsCount ?? 0,
+    countRecordsReviewedInWindow(progress, (hour) => hour >= 5 && hour < 12)
+  );
+  const nightReviews = Math.max(
+    stats.nightReviewsCount ?? 0,
+    countRecordsReviewedInWindow(progress, (hour) => hour >= 22 || hour < 5)
+  );
+  const dailyStreak = Math.max(0, stats.dailyStreak || 0);
+  const totalReviews = Math.max(0, stats.totalReviewsCompleted || 0);
+
+  const defs: Array<{
+    id: UserMilestone['id'];
+    titleEn: string;
+    titleFa: string;
+    descriptionFa: string;
+    current: number;
+    target: number;
+    tone: UserMilestone['tone'];
+  }> = [
+    {
+      id: 'early_bird',
+      titleEn: 'Early Bird',
+      titleFa: 'سحرخیز',
+      descriptionFa: 'انجام حداقل ۱ مرور صبحگاهی (ساعت ۵ تا ۱۲)',
+      current: morningReviews,
+      target: 1,
+      tone: 'amber',
+    },
+    {
+      id: 'deep_diver',
+      titleEn: 'Deep Diver',
+      titleFa: 'غواص عمیق',
+      descriptionFa: 'رسیدن به تسلط کامل در حداقل ۳ لغت',
+      current: masteredCount,
+      target: 3,
+      tone: 'emerald',
+    },
+    {
+      id: 'steady_flame',
+      titleEn: 'Steady Flame',
+      titleFa: 'شعله‌ی پیوسته',
+      descriptionFa: 'حفظ زنجیره‌ی مطالعه‌ی روزانه برای ۳ روز متوالی',
+      current: dailyStreak,
+      target: 3,
+      tone: 'rose',
+    },
+    {
+      id: 'memory_builder',
+      titleEn: 'Memory Builder',
+      titleFa: 'معمار حافظه',
+      descriptionFa: 'تکمیل ۱۰ مرور فعال در سیستم تکرار فاصله‌دار',
+      current: totalReviews,
+      target: 10,
+      tone: 'teal',
+    },
+    {
+      id: 'context_crafter',
+      titleEn: 'Context Crafter',
+      titleFa: 'جمله‌ساز خلاق',
+      descriptionFa: 'ثبت ۲ جمله یا یادداشت شخصی روی کارت لغات',
+      current: personalCreations,
+      target: 2,
+      tone: 'stone',
+    },
+    {
+      id: 'night_owl',
+      titleEn: 'Night Owl',
+      titleFa: 'شب‌زنده‌دار',
+      descriptionFa: 'انجام حداقل ۱ مرور شبانه (ساعت ۲۲ تا ۵ بامداد)',
+      current: nightReviews,
+      target: 1,
+      tone: 'indigo',
+    },
+  ];
+
+  return defs.map((def) => ({
+    ...def,
+    unlocked: def.current >= def.target,
+    progressPct: clampProgressPct(def.current, def.target),
+  }));
+}
+
+

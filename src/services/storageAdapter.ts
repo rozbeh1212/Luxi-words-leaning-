@@ -304,6 +304,36 @@ class ResilientStorageAdapter {
     await this.replaceAllProgressAndStats({}, createEmptyStats());
   }
 
+  /**
+   * Validates incoming words against WordEntry schema, filters duplicate IDs,
+   * deep-merges by `id` into the stored words pack, and persists cleanly.
+   */
+  async mergeWords(newWords: WordEntry[]): Promise<WordEntry[]> {
+    const snapshot = await this.loadAll();
+    const existing = snapshot.customPacks.words ?? [];
+    const merged = mergeWords(newWords, existing);
+    await this.saveCustomPacks({
+      ...snapshot.customPacks,
+      words: merged,
+    });
+    return merged;
+  }
+
+  /**
+   * Validates incoming stories against MiniStory schema, filters duplicate IDs,
+   * deep-merges by `id` into the stored stories pack, and persists cleanly.
+   */
+  async mergeStories(newStories: MiniStory[]): Promise<MiniStory[]> {
+    const snapshot = await this.loadAll();
+    const existing = snapshot.customPacks.stories ?? [];
+    const merged = mergeStories(newStories, existing);
+    await this.saveCustomPacks({
+      ...snapshot.customPacks,
+      stories: merged,
+    });
+    return merged;
+  }
+
   private idbGetAll<T>(db: IDBDatabase, storeName: string): Promise<T[]> {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, 'readonly');
@@ -487,6 +517,8 @@ export function validateBackupSnapshot(raw: unknown): ValidationResult<LexiCoreB
         lastActiveDate: typeof obj.userStats.lastActiveDate === 'string' ? obj.userStats.lastActiveDate : '',
         totalReviewsCompleted: Number(obj.userStats.totalReviewsCompleted) || 0,
         historyByDate: obj.userStats.historyByDate ?? {},
+        morningReviewsCount: Math.max(0, Number(obj.userStats.morningReviewsCount) || 0),
+        nightReviewsCount: Math.max(0, Number(obj.userStats.nightReviewsCount) || 0),
       },
       customPacks,
     },
@@ -541,6 +573,95 @@ export function deepMergeById<T extends { id: string }>(existing: T[], incoming:
 
 export function mergeById<T extends { id: string }>(existing: T[], incoming: T[]): T[] {
   return deepMergeById(existing, incoming);
+}
+
+/**
+ * Validates incoming words against the WordEntry schema (discarding malformed/partial fragments),
+ * filters duplicate IDs within the batch, and deep-merges by `id` with existing words.
+ */
+export function mergeWords(
+  newWords: WordEntry[],
+  existingWords: WordEntry[] = []
+): WordEntry[] {
+  if (!Array.isArray(newWords) || newWords.length === 0) {
+    return [...existingWords];
+  }
+
+  const seenIncomingIds = new Set<string>();
+  const validIncoming: WordEntry[] = [];
+
+  for (const candidate of newWords) {
+    if (!candidate || typeof candidate !== 'object') continue;
+    const singleCheck = validateWordsPack([candidate]);
+    if (!singleCheck.ok || !singleCheck.data || singleCheck.data.length === 0) {
+      continue;
+    }
+    const validWord = singleCheck.data[0];
+    const idKey = validWord.id.trim().toLowerCase();
+    if (!idKey || seenIncomingIds.has(idKey)) {
+      continue;
+    }
+    seenIncomingIds.add(idKey);
+    validIncoming.push(validWord);
+  }
+
+  // Case-insensitive ID deep merge while preserving canonical order
+  const map = new Map<string, WordEntry>();
+  for (const item of existingWords) {
+    if (item && typeof item.id === 'string' && item.id.trim()) {
+      map.set(item.id.trim().toLowerCase(), item);
+    }
+  }
+  for (const item of validIncoming) {
+    const key = item.id.trim().toLowerCase();
+    const prev = map.get(key);
+    map.set(key, prev ? deepMergeObjects(prev, item) : item);
+  }
+  return Array.from(map.values());
+}
+
+/**
+ * Validates incoming stories against the MiniStory schema (discarding malformed/partial fragments),
+ * filters duplicate IDs within the batch, and deep-merges by `id` with existing stories.
+ */
+export function mergeStories(
+  newStories: MiniStory[],
+  existingStories: MiniStory[] = []
+): MiniStory[] {
+  if (!Array.isArray(newStories) || newStories.length === 0) {
+    return [...existingStories];
+  }
+
+  const seenIncomingIds = new Set<string>();
+  const validIncoming: MiniStory[] = [];
+
+  for (const candidate of newStories) {
+    if (!candidate || typeof candidate !== 'object') continue;
+    const singleCheck = validateStoriesPack([candidate]);
+    if (!singleCheck.ok || !singleCheck.data || singleCheck.data.length === 0) {
+      continue;
+    }
+    const validStory = singleCheck.data[0];
+    const idKey = validStory.id.trim().toLowerCase();
+    if (!idKey || seenIncomingIds.has(idKey)) {
+      continue;
+    }
+    seenIncomingIds.add(idKey);
+    validIncoming.push(validStory);
+  }
+
+  const map = new Map<string, MiniStory>();
+  for (const item of existingStories) {
+    if (item && typeof item.id === 'string' && item.id.trim()) {
+      map.set(item.id.trim().toLowerCase(), item);
+    }
+  }
+  for (const item of validIncoming) {
+    const key = item.id.trim().toLowerCase();
+    const prev = map.get(key);
+    map.set(key, prev ? deepMergeObjects(prev, item) : item);
+  }
+  return Array.from(map.values());
 }
 
 const VALID_REGISTERS = new Set(['formal', 'neutral', 'casual', 'slang', 'literary']);
@@ -880,6 +1001,116 @@ export interface JsonRepairResult {
   data: unknown | null;
   repaired: boolean;
   prunedTrailingFragment: boolean;
+}
+
+/**
+ * Detects whether a JSON string is truncated or malformed and iteratively repairs it:
+ * locates the last fully closed object or array item, strips any trailing incomplete syntax,
+ * and returns a valid JSON string ready for JSON.parse (or null if unrecoverable).
+ */
+export function repairJson(rawString: string): string | null {
+  if (typeof rawString !== 'string') return null;
+  const cleaned = stripMarkdownFences(rawString);
+  if (!cleaned) return null;
+
+  // Already valid (or only had trailing commas)
+  const direct = tryParseJsonString(cleaned);
+  if (direct.ok) {
+    return JSON.stringify(direct.value);
+  }
+
+  // Decode truncated stringified envelope if present (e.g. {"response":"[{\"id\":... )
+  let working = cleaned;
+  const envelopeMatch = working.match(
+    /^\s*\{\s*"(?:response|text|output|content|result|data)"\s*:\s*"/
+  );
+  if (envelopeMatch) {
+    working = decodePartialJsonString(working, envelopeMatch[0].length);
+  }
+
+  // Strip leading non-JSON commentary before first '[' or '{'
+  const firstBracket = working.indexOf('[');
+  const firstBrace = working.indexOf('{');
+  const startPos =
+    firstBracket === -1
+      ? firstBrace
+      : firstBrace === -1
+        ? firstBracket
+        : Math.min(firstBracket, firstBrace);
+  if (startPos === -1) return null;
+  if (startPos > 0) {
+    working = working.slice(startPos);
+  }
+
+  // Iterative scan to find the last fully closed array item or balanced object boundary
+  const extracted = extractCompleteObjectsFromTruncatedJson(working);
+  if (extracted.items.length > 0) {
+    // Preserve single-object shape if input was a single non-wrapper object
+    const trimmed = working.trim();
+    if (trimmed.startsWith('{') && extracted.items.length === 1) {
+      const candidateObj = extracted.items[0];
+      if (candidateObj && typeof candidateObj === 'object') {
+        const directSingle = attemptCloseSingleObject(working);
+        if (directSingle) {
+          return JSON.stringify(directSingle);
+        }
+      }
+    }
+    return JSON.stringify(extracted.items);
+  }
+
+  // Final iterative rollback fallback for truncated arrays of primitives/nested arrays
+  if (working.trim().startsWith('[')) {
+    const cleanedArr = removeTrailingCommas(working.trim());
+    const cutPoints: number[] = [];
+    let inString = false;
+    let escaped = false;
+    for (let i = 0; i < cleanedArr.length; i++) {
+      const ch = cleanedArr[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === '}' || ch === ']' || ch === ',') cutPoints.push(i + 1);
+    }
+
+    for (let idx = cutPoints.length - 1; idx >= 0; idx--) {
+      let prefix = cleanedArr.slice(0, cutPoints[idx]).trim();
+      if (prefix.endsWith(',')) prefix = prefix.slice(0, -1).trim();
+      if (!prefix || prefix === '[') continue;
+
+      const stack: Array<'{' | '['> = [];
+      let str = false;
+      let esc = false;
+      for (let i = 0; i < prefix.length; i++) {
+        const ch = prefix[i];
+        if (str) {
+          if (esc) esc = false;
+          else if (ch === '\\') esc = true;
+          else if (ch === '"') str = false;
+          continue;
+        }
+        if (ch === '"') str = true;
+        else if (ch === '{' || ch === '[') stack.push(ch);
+        else if (ch === '}' && stack[stack.length - 1] === '{') stack.pop();
+        else if (ch === ']' && stack[stack.length - 1] === '[') stack.pop();
+      }
+      if (str) continue;
+      let suffix = '';
+      for (let s = stack.length - 1; s >= 0; s--) {
+        suffix += stack[s] === '{' ? '}' : ']';
+      }
+      const attempt = tryParseJsonString(prefix + suffix);
+      if (attempt.ok && Array.isArray(attempt.value) && attempt.value.length > 0) {
+        return JSON.stringify(attempt.value);
+      }
+    }
+  }
+
+  return null;
 }
 
 /**

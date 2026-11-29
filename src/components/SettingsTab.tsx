@@ -12,6 +12,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import type { WordEntry } from '../types/schema';
 import { useProgress } from '../context/ProgressContext';
 import { toPersianDigits } from '../services/progressEngine';
 import {
@@ -21,6 +22,13 @@ import {
   validateBackupSnapshot,
   type SmartIngestReport,
 } from '../services/storageAdapter';
+import { StudyAnalyticsCard } from './StudyAnalyticsCard';
+import { UserMilestonesCard } from './UserMilestonesCard';
+import { PWAInstallRow } from './PWAInstallButton';
+
+interface SettingsTabProps {
+  onInspectWord: (word: WordEntry) => void;
+}
 
 function downloadJsonFile(filename: string, payload: unknown) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -80,7 +88,7 @@ function buildIngestSummary(report: SmartIngestReport): {
   };
 }
 
-export function SettingsTab() {
+export function SettingsTab({ onInspectWord }: SettingsTabProps) {
   const {
     counts,
     stats,
@@ -194,9 +202,9 @@ export function SettingsTab() {
   };
 
   return (
-    <div className="px-4 md:px-6 pt-5 md:pt-8 pb-8 space-y-5" dir="rtl">
-      <div className="space-y-1">
-        <h1 className="text-[22px] md:text-[26px] font-bold text-[#14171A] dark:text-white font-fa tracking-tight">
+    <div className="px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 lg:pt-10 pb-8 sm:pb-12 space-y-5" dir="rtl">
+      <div className="space-y-1.5">
+        <h1 className="text-2xl sm:text-[28px] lg:text-[32px] font-bold text-[#14171A] dark:text-white font-fa tracking-tight leading-tight">
           آمار، داده و تنظیمات
         </h1>
         <p className="text-xs md:text-[13px] text-[#636B73] dark:text-[#98A2AC] font-fa">
@@ -558,6 +566,12 @@ export function SettingsTab() {
             </div>
           </section>
 
+          {/* Unlockable User Milestones Badges */}
+          <UserMilestonesCard />
+
+          {/* Study Heatmap (12 weeks) & Hardest Words Ranking */}
+          <StudyAnalyticsCard onInspectWord={onInspectWord} />
+
           {/* App Preferences */}
           <section className="rounded-2xl bg-white dark:bg-[#14191D] border border-[#E5E0D5] dark:border-[#232B32] lexi-surface divide-y divide-[#F1EEE7] dark:divide-[#1E252B] overflow-hidden">
             {/* Theme Toggle */}
@@ -585,6 +599,9 @@ export function SettingsTab() {
                 {theme === 'dark' ? 'حالت روشن' : 'حالت شب'}
               </button>
             </div>
+
+            {/* Installable Offline PWA Row */}
+            <PWAInstallRow />
 
             {/* Optional AI Sentence Critique Toggle */}
             <div className="p-4 flex items-center justify-between gap-3">

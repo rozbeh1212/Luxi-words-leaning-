@@ -13,14 +13,17 @@ import type {
 } from '../types/schema';
 import {
   createEmptyStats,
+  extractUniqueTags,
   getEffectiveStatus,
   isWordDue,
   markAlreadyKnown,
   markToLearn,
+  normalizeTagList,
   processSrsReview,
   recordActivityInStats,
   setWordStatus,
   startLearning,
+  type TagSummary,
 } from '../services/progressEngine';
 import {
   ingestSmartContent,
@@ -51,6 +54,7 @@ interface ProgressContextValue {
   words: WordEntry[];
   stories: MiniStory[];
   wordById: Map<string, WordEntry>;
+  allTags: TagSummary[];
   hasCustomWords: boolean;
   hasCustomStories: boolean;
   progress: Record<string, UserWordRecord>;
@@ -74,6 +78,7 @@ interface ProgressContextValue {
   ) => { graduated: boolean; relapsed: boolean };
   handleUpdateNote: (wordId: string, note: string) => void;
   handleAddPersonalSentence: (wordId: string, text: string, feedback?: string) => void;
+  handleUpdateWordTags: (wordId: string, tags: string[]) => void;
   importSmartContent: (rawText: string) => SmartIngestReport;
   importWordsPack: (incoming: WordEntry[], mode: 'merge' | 'replace') => void;
   importStoriesPack: (incoming: MiniStory[], mode: 'merge' | 'replace') => void;
@@ -176,6 +181,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     for (const w of words) map.set(w.id, w);
     return map;
   }, [words]);
+
+  const allTags = useMemo<TagSummary[]>(() => extractUniqueTags(words), [words]);
 
   const getRecord = useCallback(
     (wordId: string) => progress[wordId],
@@ -341,6 +348,27 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     [progress, commitRecord]
   );
 
+  const handleUpdateWordTags = useCallback(
+    (wordId: string, rawTags: string[]) => {
+      const cleanTags = normalizeTagList(rawTags);
+      const nextWords = words.map((w) => {
+        if (w.id !== wordId) return w;
+        if (cleanTags.length === 0) {
+          const { tags: _removed, ...rest } = w;
+          return rest;
+        }
+        return { ...w, tags: cleanTags };
+      });
+      const nextPacks: CustomPacksData = {
+        ...customPacks,
+        words: nextWords,
+      };
+      setCustomPacks(nextPacks);
+      void storageAdapter.saveCustomPacks(nextPacks);
+    },
+    [words, customPacks]
+  );
+
   const importSmartContent = useCallback(
     (rawText: string): SmartIngestReport => {
       const report = ingestSmartContent(rawText, words, stories);
@@ -430,6 +458,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       words,
       stories,
       wordById,
+      allTags,
       hasCustomWords: Boolean(customPacks.words),
       hasCustomStories: Boolean(customPacks.stories),
       progress,
@@ -450,6 +479,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       handleReviewWord,
       handleUpdateNote,
       handleAddPersonalSentence,
+      handleUpdateWordTags,
       importSmartContent,
       importWordsPack,
       importStoriesPack,
@@ -464,6 +494,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       words,
       stories,
       wordById,
+      allTags,
       customPacks.words,
       customPacks.stories,
       progress,
@@ -484,6 +515,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       handleReviewWord,
       handleUpdateNote,
       handleAddPersonalSentence,
+      handleUpdateWordTags,
       importSmartContent,
       importWordsPack,
       importStoriesPack,

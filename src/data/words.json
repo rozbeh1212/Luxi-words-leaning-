@@ -4,6 +4,7 @@
     "word": "address",
     "frequencyRank": 412,
     "overallCefr": "B2",
+    "tags": ["Business", "Daily"],
     "phonetics": {
       "us": "/ˈæd.res/ · /əˈdres/",
       "uk": "/əˈdres/",
@@ -111,6 +112,7 @@
     "word": "sensible",
     "frequencyRank": 2190,
     "overallCefr": "B1",
+    "tags": ["Daily", "IELTS"],
     "phonetics": {
       "us": "/ˈsen.sə.bəl/",
       "uk": "/ˈsen.sə.bəl/",
@@ -192,6 +194,7 @@
     "word": "subtle",
     "frequencyRank": 1840,
     "overallCefr": "B2",
+    "tags": ["IELTS", "Nuance"],
     "phonetics": {
       "us": "/ˈsʌt̬.əl/",
       "uk": "/ˈsʌt.əl/",

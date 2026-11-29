@@ -11,6 +11,7 @@ import {
   Play,
   RotateCcw,
   Send,
+  Tag,
   Timer,
   Volume2,
 } from 'lucide-react';
@@ -90,6 +91,7 @@ export function PracticeTab({
     words,
     stories,
     wordById,
+    allTags,
     aiCritiqueEnabled,
     getRecord,
     getDueWords,
@@ -100,6 +102,7 @@ export function PracticeTab({
   } = useProgress();
 
   const [subTab, setSubTab] = useState<PracticeSubTab>('srs');
+  const [selectedDeckTag, setSelectedDeckTag] = useState<string>('ALL');
   const [practiceEarly, setPracticeEarly] = useState(false);
   const [cardCounter, setCardCounter] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -148,9 +151,17 @@ export function PracticeTab({
     return () => window.clearInterval(id);
   }, [timerRunning, timerSeconds]);
 
-  const dueWords = getDueWords();
-  const learningWords = getWordsByStatus('learning');
-  const toLearnWords = getWordsByStatus('to_learn');
+  const matchesDeck = (w: WordEntry) => {
+    if (selectedDeckTag === 'ALL') return true;
+    const needle = selectedDeckTag.toLowerCase();
+    return (w.tags ?? []).some((t) => t.toLowerCase() === needle);
+  };
+
+  const allDueWords = getDueWords();
+  const dueWords = allDueWords.filter(matchesDeck);
+  const learningWords = getWordsByStatus('learning').filter(matchesDeck);
+  const toLearnWords = getWordsByStatus('to_learn').filter(matchesDeck);
+  const deckWords = words.filter(matchesDeck);
 
   const reviewQueue = useMemo<WordEntry[]>(() => {
     if (focusedWordId) {
@@ -161,11 +172,16 @@ export function PracticeTab({
     }
     if (dueWords.length > 0) return dueWords;
     if (practiceEarly) {
-      const pool = learningWords.length > 0 ? learningWords : toLearnWords.length > 0 ? toLearnWords : words;
+      const pool =
+        learningWords.length > 0
+          ? learningWords
+          : toLearnWords.length > 0
+            ? toLearnWords
+            : deckWords;
       return pool;
     }
     return [];
-  }, [focusedWordId, wordById, dueWords, practiceEarly, learningWords, toLearnWords, words]);
+  }, [focusedWordId, wordById, dueWords, practiceEarly, learningWords, toLearnWords, deckWords]);
 
   const currentWord = reviewQueue.length > 0 ? reviewQueue[cardCounter % reviewQueue.length] : null;
   const currentRecord = currentWord ? getRecord(currentWord.id) : undefined;
@@ -298,6 +314,56 @@ export function PracticeTab({
       {/* SUB-TAB A: SRS REVIEW */}
       {subTab === 'srs' && (
         <div className="max-w-xl mx-auto space-y-4">
+          {/* Optional Topic Deck Selector for Focused Practice */}
+          {allTags.length > 0 && (
+            <div
+              dir="rtl"
+              aria-label="انتخاب دسته‌ی تمرینی"
+              className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+            >
+              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#6B727A] dark:text-[#8E98A2] font-fa whitespace-nowrap pl-1 shrink-0">
+                <Tag className="w-3.5 h-3.5 text-[#0F5C4D] dark:text-emerald-400" />
+                <span>دسته:</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDeckTag('ALL');
+                  setCardCounter(0);
+                  setRevealed(false);
+                }}
+                className={`min-h-[34px] px-3 rounded-xl text-xs font-semibold font-fa whitespace-nowrap shrink-0 border transition-colors ${
+                  selectedDeckTag === 'ALL'
+                    ? 'bg-[#0F5C4D] dark:bg-emerald-600 text-white border-[#0F5C4D] dark:border-emerald-600'
+                    : 'bg-white dark:bg-[#14191D] text-[#5A626A] dark:text-[#A3ADB7] border-[#E5E0D5] dark:border-[#232B32]'
+                }`}
+              >
+                همه موضوعات
+              </button>
+              {allTags.map((item) => {
+                const active = selectedDeckTag.toLowerCase() === item.tag.toLowerCase();
+                return (
+                  <button
+                    key={item.tag}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDeckTag(active ? 'ALL' : item.tag);
+                      setCardCounter(0);
+                      setRevealed(false);
+                    }}
+                    className={`min-h-[34px] px-3 rounded-xl text-xs font-medium font-en whitespace-nowrap shrink-0 border transition-colors ${
+                      active
+                        ? 'bg-[#0F5C4D] dark:bg-emerald-600 text-white border-[#0F5C4D] dark:border-emerald-600 font-semibold'
+                        : 'bg-white dark:bg-[#14191D] text-[#3C434A] dark:text-[#CBD3DB] border-[#E5E0D5] dark:border-[#232B32]'
+                    }`}
+                  >
+                    {item.tag}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {statusNotice && (
             <div
               dir="rtl"

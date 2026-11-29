@@ -9,6 +9,8 @@ import {
   EyeOff,
   GitBranch,
   Play,
+  Plus,
+  Tag,
   Volume2,
   X,
 } from 'lucide-react';
@@ -93,15 +95,18 @@ export function DeepLearnCard({
   onStartPracticeWord,
 }: DeepLearnCardProps) {
   const {
+    allTags,
     getRecord,
     getStatus,
     handleSetWordStatus,
     handleStartLearning,
     handleUpdateNote,
+    handleUpdateWordTags,
   } = useProgress();
 
   const record = getRecord(word.id);
   const status = getStatus(word.id);
+  const wordTags = word.tags ?? [];
 
   const [activeSenseIndex, setActiveSenseIndex] = useState(0);
   const [showPersian, setShowPersian] = useState(true);
@@ -110,12 +115,34 @@ export function DeepLearnCard({
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState(record?.personalNote ?? '');
   const [noteSavedTick, setNoteSavedTick] = useState(false);
+  const [tagDraft, setTagDraft] = useState('');
 
   useEffect(() => {
     setActiveSenseIndex(0);
     setNoteDraft(record?.personalNote ?? '');
     setNoteSavedTick(false);
+    setTagDraft('');
   }, [word.id, record?.personalNote]);
+
+  const handleAddTag = (rawTag: string) => {
+    const cleaned = rawTag.trim().replace(/^#+/, '').trim();
+    if (!cleaned) return;
+    handleUpdateWordTags(word.id, [...wordTags, cleaned]);
+    setTagDraft('');
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    const needle = tagToRemove.toLowerCase();
+    handleUpdateWordTags(
+      word.id,
+      wordTags.filter((t) => t.toLowerCase() !== needle)
+    );
+  };
+
+  const suggestedTags = allTags
+    .map((item) => item.tag)
+    .filter((t) => !wordTags.some((wt) => wt.toLowerCase() === t.toLowerCase()))
+    .slice(0, 5);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -576,6 +603,84 @@ export function DeepLearnCard({
                     </div>
                   </div>
                 )}
+              </div>
+            )}
+          </section>
+
+          {/* Topic Tags / Custom Deck Editor */}
+          <section
+            dir="rtl"
+            className="rounded-2xl border border-[#E5E0D5] dark:border-[#232B32] bg-white dark:bg-[#14191D] p-4 sm:p-5 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="word-tag-input"
+                className="flex items-center gap-2 text-sm font-bold text-[#14171A] dark:text-white font-fa"
+              >
+                <Tag className="w-4 h-4 text-[#0F5C4D] dark:text-emerald-400" />
+                <span>دسته‌بندی موضوعی / تگ‌ها</span>
+              </label>
+              <span className="text-[11px] text-[#7D858D] font-fa">
+                برای فیلتر و مرور اختصاصی
+              </span>
+            </div>
+
+            {wordTags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5" dir="ltr">
+                {wordTags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => handleRemoveTag(tag)}
+                    aria-label={`حذف تگ ${tag}`}
+                    className="min-h-[34px] px-2.5 py-1 rounded-xl border border-[#0F5C4D]/25 dark:border-emerald-500/35 bg-[#0F5C4D]/8 dark:bg-emerald-500/15 text-[#0B483C] dark:text-emerald-200 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 dark:hover:bg-rose-950/40 dark:hover:border-rose-800 dark:hover:text-rose-300 text-xs font-semibold font-en inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <span>#{tag}</span>
+                    <X className="w-3 h-3 shrink-0" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleAddTag(tagDraft);
+              }}
+              className="flex items-center gap-2"
+            >
+              <input
+                id="word-tag-input"
+                type="text"
+                dir="auto"
+                value={tagDraft}
+                onChange={(e) => setTagDraft(e.target.value)}
+                placeholder="نام دسته جدید (مثلاً IELTS، Work، سفر)..."
+                className="flex-1 min-h-[40px] rounded-xl bg-[#F7F5F0] dark:bg-[#192026] border border-[#E5E0D5] dark:border-[#263038] px-3 text-xs text-[#14171A] dark:text-[#ECEFF1] placeholder:text-[#8E969E] font-fa focus:outline-none focus:border-[#0F5C4D] dark:focus:border-emerald-500 transition-colors"
+              />
+              <button
+                type="submit"
+                disabled={!tagDraft.trim()}
+                className="min-h-[40px] px-3.5 rounded-xl bg-[#0F5C4D] hover:bg-[#0B483C] disabled:opacity-45 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-semibold font-fa inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>افزودن</span>
+              </button>
+            </form>
+
+            {suggestedTags.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span className="text-[11px] text-[#7D858D] font-fa">دسته‌های موجود:</span>
+                {suggestedTags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => handleAddTag(tag)}
+                    className="min-h-[28px] px-2.5 rounded-lg border border-[#E5E0D5] dark:border-[#263038] bg-[#FAF8F4] dark:bg-[#181F25] hover:border-[#0F5C4D]/45 text-[#555D65] dark:text-[#A3ADB7] hover:text-[#0F5C4D] dark:hover:text-emerald-300 text-[11px] font-medium font-en transition-colors"
+                  >
+                    + {tag}
+                  </button>
+                ))}
               </div>
             )}
           </section>
